@@ -1,6 +1,6 @@
-id=dolby_pjz110_fix
-name=杜比全景+解码器（PJZ110 / NoMount 版）
-version=1.5.4
-versionCode=133
-author=科比（原模块）；Andrea-lyz（fix）
-description=杜比音效和解码。只用于一加 13（PJZ110）、Android 17，需要 NoMount 2.3.1 或更新。
+id=dolby_pkj110_mf
+name=杜比全景+解码器（X8U / mountify 版）
+version=1.2.1
+versionCode=13
+author=科比（原模块）；Andrea-lyz（fix）；X8U（PKJ110）移植
+description=杜比音效和解码。用于 OPPO Find X8 Ultra（PKJ110）、ColorOS 17，需要 mountify 2.0.3 或更新。

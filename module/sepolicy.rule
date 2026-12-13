@@ -1,0 +1,566 @@
+# Dolby module rules; NOT compiled; injection success is NOT a boot safety guarantee.
+allow init hal_dms_default_exec file { read open getattr map execute }
+allow init hal_dms_default process { transition }
+allow hal_dms_default hal_dms_default_exec file { read open getattr map execute entrypoint }
+type_transition init hal_dms_default_exec process hal_dms_default
+allow init hal_aidl_dms_default_exec file { read open getattr map execute }
+allow init hal_aidl_dms_default process { transition }
+allow hal_aidl_dms_default hal_aidl_dms_default_exec file { read open getattr map execute entrypoint }
+type_transition init hal_aidl_dms_default_exec process hal_aidl_dms_default
+allow init mediacodec_exec file { read open getattr map execute }
+allow init mediacodec process { transition }
+allow mediacodec mediacodec_exec file { read open getattr map execute entrypoint }
+type_transition init mediacodec_exec process mediacodec
+allow hal_dms_default hal_dms_hwservice hwservice_manager { add }
+allow hal_aidl_dms_default hal_aidl_dms_service service_manager { add }
+allow mediacodec hal_codec2_service service_manager { add }
+allow hal_dms_default vendor_file dir { search getattr open read }
+allow hal_dms_default vendor_file file { read open getattr map execute }
+allow hal_aidl_dms_default system_file dir { search getattr open read }
+allow hal_aidl_dms_default system_lib_file dir { search getattr open read }
+allow hal_aidl_dms_default system_lib_file file { read open getattr map execute }
+allow mediacodec system_file dir { search getattr open read }
+allow mediacodec system_lib_file dir { search getattr open read }
+allow mediacodec system_lib_file file { read open getattr map execute }
+allow hal_audio_default vendor_file dir { search getattr open read }
+allow hal_audio_default vendor_file file { read open getattr map execute }
+allow hal_dms_default vendor_data_file dir { search read open getattr write add_name remove_name }
+allow hal_dms_default vendor_data_file file { create read open getattr write append map rename unlink }
+allow hal_aidl_dms_default vendor_data_file dir { search read open getattr write add_name remove_name }
+allow hal_aidl_dms_default vendor_data_file file { create read open getattr write append map rename unlink }
+typeattribute hal_dms_default domain
+typeattribute hal_dms_default halserverdomain
+typeattribute hal_dms_default hal_dms
+typeattribute hal_dms_default hal_dms_server
+typeattribute hal_dms_default_exec exec_type
+typeattribute hal_dms_default_exec vendor_file_type
+typeattribute hal_dms_default_exec file_type
+typeattribute hal_dms_hwservice hwservice_manager_type
+allow init hal_dms_default_exec file { getattr open read execute map }
+allow init hal_dms_default process { transition }
+allow hal_dms_default hal_dms_default_exec file { entrypoint open read execute getattr map }
+dontaudit init hal_dms_default process { noatsecure }
+allow init hal_dms_default process { siginh rlimitinh }
+type_transition init hal_dms_default_exec process hal_dms_default
+allow hal_dms_default vendor_data_file file { getattr open read ioctl lock map watch watch_reads append write create unlink }
+allow hal_dms_default vendor_data_file dir { getattr open read ioctl lock map watch watch_reads append write add_name remove_name }
+allow hal_dms_default mediacodec binder { call }
+allow hal_dms_default property_socket sock_file { write }
+allow hal_dms_default init unix_stream_socket { connectto }
+allow hal_dms_default vendor_audio_prop file { getattr open read map }
+allow hal_audio_default hal_dms_hwservice hwservice_manager { find }
+allow hal_audio_default hal_dms_default binder { call transfer }
+allow hal_dms_default hal_audio_default binder { transfer }
+allow hal_audio_default hal_dms_default fd { use }
+allow hal_dms_default hal_audio_default binder { call transfer }
+allow hal_audio_default hal_dms_default binder { transfer }
+allow hal_dms_default hal_audio_default fd { use }
+allow hal_dms_client hal_dms_server binder { call transfer }
+allow hal_dms_server hal_dms_client binder { transfer }
+allow hal_dms_client hal_dms_server fd { use }
+allow hal_dms_server hal_dms_client binder { call transfer }
+allow hal_dms_client hal_dms_server binder { transfer }
+allow hal_dms_server hal_dms_client fd { use }
+allow hal_dms_server hal_dms_hwservice hwservice_manager { add find }
+allow hal_dms_server hidl_base_hwservice hwservice_manager { add }
+allow hal_dms_client hal_dms_hwservice hwservice_manager { find }
+allow mediacodec hal_dms_hwservice hwservice_manager { find }
+allow mediacodec hal_dms_default binder { call transfer }
+allow hal_dms_default mediacodec binder { transfer }
+allow mediacodec hal_dms_default fd { use }
+allow platform_app hal_dms_hwservice hwservice_manager { find }
+allow platform_app hal_dms_default binder { call transfer }
+allow hal_dms_default platform_app binder { transfer }
+allow platform_app hal_dms_default fd { use }
+allow hal_dms_default platform_app binder { call transfer }
+allow platform_app hal_dms_default binder { transfer }
+allow hal_dms_default platform_app fd { use }
+allow hal_dms_default servicemanager binder { call transfer }
+allow hal_dms_default servicemanager fd { use }
+allow servicemanager hal_dms_default binder { call transfer }
+allow servicemanager hal_dms_default fd { use }
+allow servicemanager hal_dms_default dir { search read open getattr }
+allow servicemanager hal_dms_default file { read open getattr map }
+allow servicemanager hal_dms_default process { getattr }
+allow hal_dms_default hwservicemanager binder { call transfer }
+allow hal_dms_default hwservicemanager fd { use }
+allow hwservicemanager hal_dms_default binder { call transfer }
+allow hwservicemanager hal_dms_default fd { use }
+allow hwservicemanager hal_dms_default dir { search read open getattr }
+allow hwservicemanager hal_dms_default file { read open getattr map }
+allow hwservicemanager hal_dms_default process { getattr }
+allow hal_dms_default binder_device chr_file { read write open getattr ioctl map }
+allow hal_dms_default hwbinder_device chr_file { read write open getattr ioctl map }
+allow hal_dms_default vndbinder_device chr_file { read write open getattr ioctl map }
+allow hal_dms_default system_file dir { search getattr open read }
+allow hal_dms_default system_file file { read open getattr map execute }
+allow hal_dms_default system_file lnk_file { read getattr }
+allow hal_dms_default system_lib_file dir { search getattr open read }
+allow hal_dms_default system_lib_file file { read open getattr map execute }
+allow hal_dms_default system_lib_file lnk_file { read getattr }
+allow hal_dms_default vendor_file dir { search getattr open read }
+allow hal_dms_default vendor_file file { read open getattr map execute }
+allow hal_dms_default vendor_file lnk_file { read getattr }
+allow hal_dms_default same_process_hal_file dir { search getattr open read }
+allow hal_dms_default same_process_hal_file file { read open getattr map execute }
+allow hal_dms_default same_process_hal_file lnk_file { read getattr }
+allow hal_dms_default vendor_configs_file dir { search getattr open read }
+allow hal_dms_default vendor_configs_file file { read open getattr map }
+allow hal_dms_default vendor_configs_file lnk_file { read getattr }
+allow hal_dms_default system_file dir { search getattr open read }
+allow hal_dms_default system_file file { read open getattr map }
+allow hal_dms_default system_file lnk_file { read getattr }
+allow hal_dms_default audio_prop file { read open getattr map }
+allow hal_dms_default vendor_audio_prop file { read open getattr map }
+allow hal_dms_default vendor_oplus_prop file { read open getattr map }
+allow hal_dms_default exported_system_prop file { read open getattr map }
+allow hal_dms_default vendor_oplus_prop file { read open getattr map }
+allow hal_dms_default media_config_prop file { read open getattr map }
+allow hal_dms_default hwservicemanager_prop file { read open getattr map }
+allow hal_dms_default servicemanager_prop file { read open getattr map }
+allow hal_dms_default hal_dms_default unix_dgram_socket { create connect write getattr getopt setopt }
+allow hal_dms_default logdw_socket sock_file { write }
+allow hal_dms_default logd unix_dgram_socket { sendto }
+allow hal_dms_default null_device chr_file { read write open getattr ioctl map }
+allow hal_dms_default zero_device chr_file { read write open getattr ioctl map }
+allow hal_dms_default ashmem_device chr_file { read write open getattr ioctl map }
+allow hal_dms_default random_device chr_file { read open getattr }
+allow hal_dms_default hal_dms_default memfd_file { create read write open getattr setattr map ioctl lock }
+allow hal_dms_default init process { sigchld }
+allow hal_dms_default init fd { use }
+allow init hal_dms_default process { siginh rlimitinh }
+allow hal_aidl_dms_default servicemanager binder { call transfer }
+allow hal_aidl_dms_default servicemanager fd { use }
+allow servicemanager hal_aidl_dms_default binder { call transfer }
+allow servicemanager hal_aidl_dms_default fd { use }
+allow servicemanager hal_aidl_dms_default dir { search read open getattr }
+allow servicemanager hal_aidl_dms_default file { read open getattr map }
+allow servicemanager hal_aidl_dms_default process { getattr }
+allow hal_aidl_dms_default hwservicemanager binder { call transfer }
+allow hal_aidl_dms_default hwservicemanager fd { use }
+allow hwservicemanager hal_aidl_dms_default binder { call transfer }
+allow hwservicemanager hal_aidl_dms_default fd { use }
+allow hwservicemanager hal_aidl_dms_default dir { search read open getattr }
+allow hwservicemanager hal_aidl_dms_default file { read open getattr map }
+allow hwservicemanager hal_aidl_dms_default process { getattr }
+allow hal_aidl_dms_default binder_device chr_file { read write open getattr ioctl map }
+allow hal_aidl_dms_default hwbinder_device chr_file { read write open getattr ioctl map }
+allow hal_aidl_dms_default vndbinder_device chr_file { read write open getattr ioctl map }
+allow hal_aidl_dms_default system_file dir { search getattr open read }
+allow hal_aidl_dms_default system_file file { read open getattr map execute }
+allow hal_aidl_dms_default system_file lnk_file { read getattr }
+allow hal_aidl_dms_default system_lib_file dir { search getattr open read }
+allow hal_aidl_dms_default system_lib_file file { read open getattr map execute }
+allow hal_aidl_dms_default system_lib_file lnk_file { read getattr }
+allow hal_aidl_dms_default vendor_file dir { search getattr open read }
+allow hal_aidl_dms_default vendor_file file { read open getattr map execute }
+allow hal_aidl_dms_default vendor_file lnk_file { read getattr }
+allow hal_aidl_dms_default same_process_hal_file dir { search getattr open read }
+allow hal_aidl_dms_default same_process_hal_file file { read open getattr map execute }
+allow hal_aidl_dms_default same_process_hal_file lnk_file { read getattr }
+allow hal_aidl_dms_default vendor_configs_file dir { search getattr open read }
+allow hal_aidl_dms_default vendor_configs_file file { read open getattr map }
+allow hal_aidl_dms_default vendor_configs_file lnk_file { read getattr }
+allow hal_aidl_dms_default system_file dir { search getattr open read }
+allow hal_aidl_dms_default system_file file { read open getattr map }
+allow hal_aidl_dms_default system_file lnk_file { read getattr }
+allow hal_aidl_dms_default audio_prop file { read open getattr map }
+allow hal_aidl_dms_default vendor_audio_prop file { read open getattr map }
+allow hal_aidl_dms_default vendor_oplus_prop file { read open getattr map }
+allow hal_aidl_dms_default exported_system_prop file { read open getattr map }
+allow hal_aidl_dms_default vendor_oplus_prop file { read open getattr map }
+allow hal_aidl_dms_default media_config_prop file { read open getattr map }
+allow hal_aidl_dms_default hwservicemanager_prop file { read open getattr map }
+allow hal_aidl_dms_default servicemanager_prop file { read open getattr map }
+allow hal_aidl_dms_default hal_aidl_dms_default unix_dgram_socket { create connect write getattr getopt setopt }
+allow hal_aidl_dms_default logdw_socket sock_file { write }
+allow hal_aidl_dms_default logd unix_dgram_socket { sendto }
+allow hal_aidl_dms_default null_device chr_file { read write open getattr ioctl map }
+allow hal_aidl_dms_default zero_device chr_file { read write open getattr ioctl map }
+allow hal_aidl_dms_default ashmem_device chr_file { read write open getattr ioctl map }
+allow hal_aidl_dms_default random_device chr_file { read open getattr }
+allow hal_aidl_dms_default hal_aidl_dms_default memfd_file { create read write open getattr setattr map ioctl lock }
+allow hal_aidl_dms_default init process { sigchld }
+allow hal_aidl_dms_default init fd { use }
+allow init hal_aidl_dms_default process { siginh rlimitinh }
+allow mediacodec servicemanager binder { call transfer }
+allow mediacodec servicemanager fd { use }
+allow servicemanager mediacodec binder { call transfer }
+allow servicemanager mediacodec fd { use }
+allow servicemanager mediacodec dir { search read open getattr }
+allow servicemanager mediacodec file { read open getattr map }
+allow servicemanager mediacodec process { getattr }
+allow mediacodec hwservicemanager binder { call transfer }
+allow mediacodec hwservicemanager fd { use }
+allow hwservicemanager mediacodec binder { call transfer }
+allow hwservicemanager mediacodec fd { use }
+allow hwservicemanager mediacodec dir { search read open getattr }
+allow hwservicemanager mediacodec file { read open getattr map }
+allow hwservicemanager mediacodec process { getattr }
+allow mediacodec binder_device chr_file { read write open getattr ioctl map }
+allow mediacodec hwbinder_device chr_file { read write open getattr ioctl map }
+allow mediacodec vndbinder_device chr_file { read write open getattr ioctl map }
+allow mediacodec system_file dir { search getattr open read }
+allow mediacodec system_file file { read open getattr map execute }
+allow mediacodec system_file lnk_file { read getattr }
+allow mediacodec system_lib_file dir { search getattr open read }
+allow mediacodec system_lib_file file { read open getattr map execute }
+allow mediacodec system_lib_file lnk_file { read getattr }
+allow mediacodec vendor_file dir { search getattr open read }
+allow mediacodec vendor_file file { read open getattr map execute }
+allow mediacodec vendor_file lnk_file { read getattr }
+allow mediacodec same_process_hal_file dir { search getattr open read }
+allow mediacodec same_process_hal_file file { read open getattr map execute }
+allow mediacodec same_process_hal_file lnk_file { read getattr }
+allow mediacodec vendor_configs_file dir { search getattr open read }
+allow mediacodec vendor_configs_file file { read open getattr map }
+allow mediacodec vendor_configs_file lnk_file { read getattr }
+allow mediacodec system_file dir { search getattr open read }
+allow mediacodec system_file file { read open getattr map }
+allow mediacodec system_file lnk_file { read getattr }
+allow mediacodec audio_prop file { read open getattr map }
+allow mediacodec vendor_audio_prop file { read open getattr map }
+allow mediacodec vendor_oplus_prop file { read open getattr map }
+allow mediacodec exported_system_prop file { read open getattr map }
+allow mediacodec vendor_oplus_prop file { read open getattr map }
+allow mediacodec media_config_prop file { read open getattr map }
+allow mediacodec hwservicemanager_prop file { read open getattr map }
+allow mediacodec servicemanager_prop file { read open getattr map }
+allow mediacodec mediacodec unix_dgram_socket { create connect write getattr getopt setopt }
+allow mediacodec logdw_socket sock_file { write }
+allow mediacodec logd unix_dgram_socket { sendto }
+allow mediacodec null_device chr_file { read write open getattr ioctl map }
+allow mediacodec zero_device chr_file { read write open getattr ioctl map }
+allow mediacodec ashmem_device chr_file { read write open getattr ioctl map }
+allow mediacodec random_device chr_file { read open getattr }
+allow mediacodec mediacodec memfd_file { create read write open getattr setattr map ioctl lock }
+allow mediacodec init process { sigchld }
+allow mediacodec init fd { use }
+allow init mediacodec process { siginh rlimitinh }
+allow audioserver hal_dms_default binder { call transfer }
+allow audioserver hal_dms_default fd { use }
+allow hal_dms_default audioserver binder { call transfer }
+allow hal_dms_default audioserver fd { use }
+allow hal_audio_default hal_dms_default binder { call transfer }
+allow hal_audio_default hal_dms_default fd { use }
+allow hal_dms_default hal_audio_default binder { call transfer }
+allow hal_dms_default hal_audio_default fd { use }
+allow system_server hal_dms_default binder { call transfer }
+allow system_server hal_dms_default fd { use }
+allow hal_dms_default system_server binder { call transfer }
+allow hal_dms_default system_server fd { use }
+allow mediaserver hal_dms_default binder { call transfer }
+allow mediaserver hal_dms_default fd { use }
+allow hal_dms_default mediaserver binder { call transfer }
+allow hal_dms_default mediaserver fd { use }
+allow mediacodec hal_dms_default binder { call transfer }
+allow mediacodec hal_dms_default fd { use }
+allow hal_dms_default mediacodec binder { call transfer }
+allow hal_dms_default mediacodec fd { use }
+allow priv_app hal_dms_default binder { call transfer }
+allow priv_app hal_dms_default fd { use }
+allow hal_dms_default priv_app binder { call transfer }
+allow hal_dms_default priv_app fd { use }
+allow platform_app hal_dms_default binder { call transfer }
+allow platform_app hal_dms_default fd { use }
+allow hal_dms_default platform_app binder { call transfer }
+allow hal_dms_default platform_app fd { use }
+allow system_app hal_dms_default binder { call transfer }
+allow system_app hal_dms_default fd { use }
+allow hal_dms_default system_app binder { call transfer }
+allow hal_dms_default system_app fd { use }
+allow hal_dms_default vendor_data_file dir { create search read open getattr setattr write add_name remove_name rmdir }
+allow hal_dms_default vendor_data_file file { create read open getattr setattr write append map lock rename unlink }
+allow hal_dms_default vendor_data_file lnk_file { read getattr }
+allow audioserver hal_aidl_dms_default binder { call transfer }
+allow audioserver hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default audioserver binder { call transfer }
+allow hal_aidl_dms_default audioserver fd { use }
+allow hal_audio_default hal_aidl_dms_default binder { call transfer }
+allow hal_audio_default hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default hal_audio_default binder { call transfer }
+allow hal_aidl_dms_default hal_audio_default fd { use }
+allow system_server hal_aidl_dms_default binder { call transfer }
+allow system_server hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default system_server binder { call transfer }
+allow hal_aidl_dms_default system_server fd { use }
+allow mediaserver hal_aidl_dms_default binder { call transfer }
+allow mediaserver hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default mediaserver binder { call transfer }
+allow hal_aidl_dms_default mediaserver fd { use }
+allow mediacodec hal_aidl_dms_default binder { call transfer }
+allow mediacodec hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default mediacodec binder { call transfer }
+allow hal_aidl_dms_default mediacodec fd { use }
+allow priv_app hal_aidl_dms_default binder { call transfer }
+allow priv_app hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default priv_app binder { call transfer }
+allow hal_aidl_dms_default priv_app fd { use }
+allow platform_app hal_aidl_dms_default binder { call transfer }
+allow platform_app hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default platform_app binder { call transfer }
+allow hal_aidl_dms_default platform_app fd { use }
+allow system_app hal_aidl_dms_default binder { call transfer }
+allow system_app hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default system_app binder { call transfer }
+allow hal_aidl_dms_default system_app fd { use }
+allow hal_aidl_dms_default vendor_data_file dir { create search read open getattr setattr write add_name remove_name rmdir }
+allow hal_aidl_dms_default vendor_data_file file { create read open getattr setattr write append map lock rename unlink }
+allow hal_aidl_dms_default vendor_data_file lnk_file { read getattr }
+allow hal_dms_default hal_aidl_dms_default binder { call transfer }
+allow hal_dms_default hal_aidl_dms_default fd { use }
+allow hal_aidl_dms_default hal_dms_default binder { call transfer }
+allow hal_aidl_dms_default hal_dms_default fd { use }
+allow audioserver hal_dms_hwservice hwservice_manager { find }
+allow audioserver hal_aidl_dms_service service_manager { find }
+allow hal_audio_default hal_dms_hwservice hwservice_manager { find }
+allow hal_audio_default hal_aidl_dms_service service_manager { find }
+allow system_server hal_dms_hwservice hwservice_manager { find }
+allow system_server hal_aidl_dms_service service_manager { find }
+allow mediaserver hal_dms_hwservice hwservice_manager { find }
+allow mediaserver hal_aidl_dms_service service_manager { find }
+allow mediacodec hal_dms_hwservice hwservice_manager { find }
+allow mediacodec hal_aidl_dms_service service_manager { find }
+allow priv_app hal_dms_hwservice hwservice_manager { find }
+allow priv_app hal_aidl_dms_service service_manager { find }
+allow platform_app hal_dms_hwservice hwservice_manager { find }
+allow platform_app hal_aidl_dms_service service_manager { find }
+allow system_app hal_dms_hwservice hwservice_manager { find }
+allow system_app hal_aidl_dms_service service_manager { find }
+allow hal_dms_default hal_dms_hwservice hwservice_manager { find }
+allow hal_dms_default hal_aidl_dms_service service_manager { find }
+allow hal_aidl_dms_default hal_dms_hwservice hwservice_manager { find }
+allow hal_aidl_dms_default hal_aidl_dms_service service_manager { find }
+allow hal_dms_default hidl_base_hwservice hwservice_manager { add }
+allow audioserver hal_codec2_service service_manager { find }
+allow audioserver mediacodec binder { call transfer }
+allow audioserver mediacodec fd { use }
+allow mediacodec audioserver binder { call transfer }
+allow mediacodec audioserver fd { use }
+allow mediaserver hal_codec2_service service_manager { find }
+allow mediaserver mediacodec binder { call transfer }
+allow mediaserver mediacodec fd { use }
+allow mediacodec mediaserver binder { call transfer }
+allow mediacodec mediaserver fd { use }
+allow mediaextractor hal_codec2_service service_manager { find }
+allow mediaextractor mediacodec binder { call transfer }
+allow mediaextractor mediacodec fd { use }
+allow mediacodec mediaextractor binder { call transfer }
+allow mediacodec mediaextractor fd { use }
+allow system_server hal_codec2_service service_manager { find }
+allow system_server mediacodec binder { call transfer }
+allow system_server mediacodec fd { use }
+allow mediacodec system_server binder { call transfer }
+allow mediacodec system_server fd { use }
+allow platform_app hal_codec2_service service_manager { find }
+allow platform_app mediacodec binder { call transfer }
+allow platform_app mediacodec fd { use }
+allow mediacodec platform_app binder { call transfer }
+allow mediacodec platform_app fd { use }
+allow priv_app hal_codec2_service service_manager { find }
+allow priv_app mediacodec binder { call transfer }
+allow priv_app mediacodec fd { use }
+allow mediacodec priv_app binder { call transfer }
+allow mediacodec priv_app fd { use }
+allow hal_dms_default audioserver_service service_manager { find }
+allow hal_dms_default hal_audio_service service_manager { find }
+allow hal_dms_default hal_audio_hwservice hwservice_manager { find }
+allow hal_aidl_dms_default audioserver_service service_manager { find }
+allow hal_aidl_dms_default hal_audio_service service_manager { find }
+allow hal_aidl_dms_default hal_audio_hwservice hwservice_manager { find }
+allow mediacodec audioserver_service service_manager { find }
+allow mediacodec hal_audio_service service_manager { find }
+allow mediacodec hal_audio_hwservice hwservice_manager { find }
+allow hal_audio_default system_lib_file dir { search getattr open read }
+allow hal_audio_default system_lib_file file { read open getattr map execute }
+allow hal_audio_default vendor_file dir { search getattr open read }
+allow hal_audio_default vendor_file file { read open getattr map execute }
+allow hal_audio_default same_process_hal_file dir { search getattr open read }
+allow hal_audio_default same_process_hal_file file { read open getattr map execute }
+allow hal_audio_default vendor_configs_file dir { search getattr open read }
+allow hal_audio_default vendor_configs_file file { read open getattr map }
+allow audioserver system_lib_file dir { search getattr open read }
+allow audioserver system_lib_file file { read open getattr map execute }
+allow audioserver vendor_file dir { search getattr open read }
+allow audioserver vendor_file file { read open getattr map execute }
+allow audioserver same_process_hal_file dir { search getattr open read }
+allow audioserver same_process_hal_file file { read open getattr map execute }
+allow audioserver vendor_configs_file dir { search getattr open read }
+allow audioserver vendor_configs_file file { read open getattr map }
+allow appdomain hal_codec2 memfd_file { read write getattr map }
+allow bufferhubd hal_codec2_server fd { use }
+allow cameraserver hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 cameraserver memfd_file { read write getattr map }
+allow dumpstate hal_codec2_server process { signal }
+allow dumpstate hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 dumpstate memfd_file { read write getattr map }
+allow hal_codec2_server dumpstate fifo_file { write }
+allow hal_codec2_server dumpstate fd { use }
+allow hal_codec2_client media_variant_prop file { read getattr map open }
+allow hal_codec2_server media_variant_prop file { read getattr map open }
+allow hal_codec2_client codec2_config_prop file { read getattr map open }
+allow hal_codec2_server codec2_config_prop file { read getattr map open }
+allow hal_codec2_client hal_codec2_server binder { call transfer }
+allow hal_codec2_server hal_codec2_client binder { transfer }
+allow hal_codec2_client hal_codec2_server fd { use }
+allow hal_codec2_server hal_codec2_client binder { call transfer }
+allow hal_codec2_client hal_codec2_server binder { transfer }
+allow hal_codec2_server hal_codec2_client fd { use }
+allow hal_codec2_client hal_codec2_hwservice hwservice_manager { find }
+allow hal_codec2_server hal_codec2_hwservice hwservice_manager { add find }
+allow hal_codec2_server hidl_base_hwservice hwservice_manager { add }
+allow hal_codec2_client hal_codec2_service service_manager { find }
+allow hal_codec2_server hal_codec2_service service_manager { add find }
+allow hal_codec2_server hal_graphics_composer fd { use }
+allow hal_codec2_server hal_camera fd { use }
+allow hal_codec2_server bufferhubd fd { use }
+allow hal_codec2_server su fifo_file { read }
+allow hal_codec2_server hal_codec2_client fifo_file { read }
+allow hal_codec2_server base_typeattr_281 fifo_file { read }
+allow hal_codec2_server base_typeattr_281 memfd_file { read write getattr map }
+allow incidentd hal_codec2_server process { signal }
+allow isolated_compute_app hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 isolated_compute_app memfd_file { read write getattr map }
+allow mediacodeclist_generator hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 mediacodeclist_generator memfd_file { read write getattr map }
+allow mediaserver hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 mediaserver memfd_file { read write getattr map }
+allow mediaswcodec hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 mediaswcodec memfd_file { read write getattr map }
+allow mediatranscoding hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 mediatranscoding memfd_file { read write getattr map }
+allow surfaceflinger hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 surfaceflinger memfd_file { read write getattr map }
+allow system_server hal_codec2_server process { getsched setsched }
+allow system_server hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 system_server memfd_file { read write getattr map }
+allow system_server hal_codec2_server process { signal }
+allow virtual_camera hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 virtual_camera memfd_file { read write getattr map }
+allow vendor_imsvtdaemon hal_codec2 memfd_file { read write getattr map }
+allow hal_codec2 vendor_imsvtdaemon memfd_file { read write getattr map }
+allow platform_app hal_aidl_dms memfd_file { read write getattr map }
+allow hal_aidl_dms platform_app memfd_file { read write getattr map }
+allow hal_drm_clearkey_aidl mediacodec fd { use }
+allow hal_drm_default hal_codec2_server fd { use }
+allow init_202404 mediacodec_exec file { read getattr map execute open }
+allow init_202404 mediacodec process { transition }
+allow mediacodec mediacodec_exec file { read getattr map execute open entrypoint }
+allow init_202404 mediacodec process { siginh rlimitinh }
+allow mediacodec vndbinder_device_202404 chr_file { ioctl read write getattr lock append map open watch watch_reads }
+allow mediacodec vndservicemanager_202404 binder { call transfer }
+allow vndservicemanager_202404 mediacodec dir { search }
+allow vndservicemanager_202404 mediacodec file { read map open }
+allow vndservicemanager_202404 mediacodec process { getattr }
+allow mediacodec gpu_device_202404 chr_file { ioctl read write getattr lock append map open watch watch_reads }
+allow mediacodec gpu_device_202404 dir { ioctl read getattr lock open watch watch_reads search }
+allow mediacodec ion_device_202404 chr_file { ioctl read write getattr lock append map open watch watch_reads }
+allow mediacodec dmabuf_system_heap_device_202404 chr_file { ioctl read getattr lock map open watch watch_reads }
+allow mediacodec video_device_202404 chr_file { ioctl read write getattr lock append map open watch watch_reads }
+allow mediacodec video_device_202404 dir { search }
+allow mediacodec anr_data_file_202404 file { append }
+allow mediacodec dumpstate_202404 fd { use }
+allow mediacodec incidentd_202404 fd { use }
+allow mediacodec dumpstate_202404 fifo_file { write append }
+allow mediacodec incidentd_202404 fifo_file { write append }
+allow mediacodec system_server_202404 fifo_file { write append }
+allow mediacodec tombstoned_202404 unix_stream_socket { connectto }
+allow mediacodec tombstoned_202404 fd { use }
+allow mediacodec tombstoned_crash_socket_202404 sock_file { write }
+allow mediacodec tombstone_data_file_202404 file { append }
+allow mediacodec aac_drc_prop_202404 file { read getattr map open }
+allow cameraserver_202404 mediacodec binder { call transfer }
+allow mediacodec cameraserver_202404 binder { transfer }
+allow cameraserver_202404 mediacodec fd { use }
+allow hal_drm_widevine mediacodec fd { use }
+allow mediacodec system_file_202404 dir { ioctl read getattr lock open watch watch_reads search }
+allow mediacodec vendor_media_data_file dir { ioctl read write create getattr setattr lock rename open watch watch_reads add_name remove_name reparent search rmdir }
+allow mediacodec vendor_media_data_file file { ioctl read write create getattr setattr lock append map unlink rename open watch watch_reads }
+allow mediacodec dmabuf_system_heap_device_202404 chr_file { ioctl read getattr lock map open watch watch_reads }
+allow mediacodec vendor_dmabuf_system_heap_device chr_file { ioctl read getattr lock map open watch watch_reads }
+allow mediacodec vendor_adsprpc_prop file { read getattr map open }
+allow mediacodec vendor_wfdnativemm_service service_manager { find }
+allow mediacodec audio_device_202404 chr_file { ioctl read write getattr lock append map open watch watch_reads }
+allow mediacodec vendor_membuf_dev chr_file { ioctl read getattr lock map open watch watch_reads }
+allow mediacodec vendor_vm_cp_bitstream_device chr_file { ioctl read getattr lock map open watch watch_reads }
+allow mediacodec self capability { sys_nice }
+allow mediacodec vendor_wifidisplayhalservice_qti binder { call transfer }
+allow vendor_wifidisplayhalservice_qti mediacodec binder { transfer }
+allow mediacodec vendor_wifidisplayhalservice_qti fd { use }
+allow mediacodec vendor_video_prop file { read getattr map open }
+allow mediacodec vendor_audio_prop file { read getattr map open }
+allow mediacodec vendor_qdsp_device chr_file { ioctl read }
+allow mediacodec vendor_membuf_dev chr_file { ioctl read getattr lock map open watch watch_reads }
+allow vendor_wfdhdcphalservice_qti mediacodec fd { use }
+allow vendor_wfdvndservice mediacodec fd { use }
+allow vendor_wifidisplayhalservice_qti mediacodec binder { call transfer }
+allow mediacodec vendor_wifidisplayhalservice_qti binder { transfer }
+allow vendor_wifidisplayhalservice_qti mediacodec fd { use }
+allow mediacodec hal_graphics_composer_default binder { call transfer }
+allow hal_graphics_composer_default mediacodec binder { transfer }
+allow mediacodec hal_graphics_composer_default fd { use }
+allow dumpstate_202404 mediacodec process { signal }
+allow dumpstate_202404 mediacodec process { signull }
+allow hal_aidl_dms_client hal_aidl_dms_server binder { call transfer }
+allow hal_aidl_dms_server hal_aidl_dms_client binder { transfer }
+allow hal_aidl_dms_client hal_aidl_dms_server fd { use }
+allow hal_aidl_dms_server hal_aidl_dms_client binder { call transfer }
+allow hal_aidl_dms_client hal_aidl_dms_server binder { transfer }
+allow hal_aidl_dms_server hal_aidl_dms_client fd { use }
+allow hal_aidl_dms_client hal_aidl_dms_service service_manager { find }
+allow hal_aidl_dms_server hal_aidl_dms_service service_manager { add find }
+allow hal_aidl_dms_server servicemanager_202404 binder { call transfer }
+allow servicemanager_202404 hal_aidl_dms_server binder { call transfer }
+allow servicemanager_202404 hal_aidl_dms_server dir { search }
+allow servicemanager_202404 hal_aidl_dms_server file { read open }
+allow servicemanager_202404 hal_aidl_dms_server process { getattr }
+allow init_202404 hal_aidl_dms_default_exec file { read getattr map execute open }
+allow init_202404 hal_aidl_dms_default process { transition }
+allow hal_aidl_dms_default hal_aidl_dms_default_exec file { read getattr map execute open entrypoint }
+allow init_202404 hal_aidl_dms_default process { siginh rlimitinh }
+allow hal_aidl_dms_default vendor_data_file_202404 dir { ioctl read write getattr lock open watch watch_reads add_name remove_name search }
+allow hal_aidl_dms_default vendor_data_file_202404 file { ioctl read write create getattr setattr lock append map unlink rename open watch watch_reads }
+allow hal_dms_client hal_dms_server binder { call transfer }
+allow hal_dms_server hal_dms_client binder { transfer }
+allow hal_dms_client hal_dms_server fd { use }
+allow hal_dms_server hal_dms_client binder { call transfer }
+allow hal_dms_client hal_dms_server binder { transfer }
+allow hal_dms_server hal_dms_client fd { use }
+allow hal_dms_server hal_dms_hwservice hwservice_manager { add find }
+allow hal_dms_server hidl_base_hwservice_202404 hwservice_manager { add }
+allow hal_dms_client hal_dms_hwservice hwservice_manager { find }
+allow init_202404 hal_dms_default_exec file { read getattr map execute open }
+allow init_202404 hal_dms_default process { transition }
+allow hal_dms_default hal_dms_default_exec file { read getattr map execute open entrypoint }
+allow init_202404 hal_dms_default process { siginh rlimitinh }
+allow hal_dms_default hal_dms_hwservice hwservice_manager { add }
+allow mediacodec fwk_stats_service_202404 service_manager { find }
+allow debuglog_202404 mediacodec binder { call transfer }
+allow hal_dms_default vendor_data_file_202404 dir { ioctl read write getattr lock open watch watch_reads add_name remove_name search }
+allow hal_dms_default vendor_data_file_202404 file { ioctl read write create getattr setattr lock append map unlink rename open watch watch_reads }
+allow hal_extcamera_default mediacodec binder { call transfer }
+allow hal_extcamera_default mediacodec binder { call transfer }
+allow mediacodec debuglog_202404 binder { call transfer }
+allow mediacodec exported_system_prop_202404 file { read getattr map open }
+allow mediacodec oppo_vpp_prop_202404 file { read getattr map open }
+allow mediacodec property_socket_202404 sock_file { write }
+allow mediacodec init_202404 unix_stream_socket { connectto }
+allow mediacodec oppo_vpp_prop_202404 property_service { set }
+allow mediacodec oppo_vpp_prop_202404 file { read getattr map open }
+allow mediacodec hal_orms_hwservice hwservice_manager { find }
+allow mediacodec hal_extcamera_default binder { call transfer }
+allow mediacodec vendor_qdsp_device chr_file { ioctl read open }
+allow mediacodec vendor_xdsp_device chr_file { ioctl read getattr lock map open watch watch_reads }
+allow mediacodec adsprpcd_file dir { getattr search }
+allow mediacodec oplus_vcodecdump_file file { ioctl read write create getattr setattr lock append map unlink open watch watch_reads }
+allow mediacodec oplus_vcodecdump_file dir { read write create getattr open add_name remove_name search rmdir }
+allow mediacodec screen_record_202404 binder { call transfer }
+allow mediacodec vendor_oplus_prop property_service { set }
+allow mediacodec oplus_video_exported_system_prop_202404 property_service { set }
+allow mediacodec oplus_video_exported_system_prop_202404 file { read getattr map open }
+allow mediaserver_202404 mediacodec dir { read open search }
+allow mediaserver_202404 mediacodec file { read getattr map open }
+allow mediacodec vendor_qti_init_shell binder { call transfer }
+allow mediacodec vendor_qti_init_shell fd { use }
+allow screen_record_202404 mediacodec binder { call transfer }
+allow surfaceflinger_202404 mediacodec binder { call transfer }

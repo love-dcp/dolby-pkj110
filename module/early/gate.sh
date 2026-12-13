@@ -1,9 +1,9 @@
 #!/system/bin/sh
-# NoMount 加载完之后、杜比服务启动之前运行。
+# mountify 挂载完成之后、杜比服务启动之前运行（on early-boot，先于三个服务）。
 # 清单已换但杜比文件没到位时，系统会一直等杜比解码服务，所以改为停用并自动重启一次。
-# 文件都到位后，把两个清单的挂载换成 NoMount 规则，开机后不留挂载。
+# 全部到位才启动服务；启动由本脚本发出，init 里的服务保持 disabled。
 P=${0%/*}
-ID=dolby_pjz110_fix
+ID=dolby_pkj110_mf
 M=/data/adb/modules/$ID
 exec > "$P/gate.log" 2>&1
 tab=$(printf '\t')
@@ -22,59 +22,18 @@ elif [ -e "$M/remove" ]; then why='模块正在卸载'
 elif [ -e "$M/disable" ]; then why='模块已停用'
 elif [ "$(cat "$M/.runtime/refuse.boot" 2>/dev/null)" = "$boot" ]; then
     why=$(cat "$M/.runtime/refuse")
-    [ -n "$why" ] || why='NoMount 不可用'
+    [ -n "$why" ] || why='mountify 不可用'
 else
+    # mountify 在 init 的命名空间里挂载；脚本自己的命名空间里可能看不到，所以两边都查
     while IFS="$tab" read -r source target size label; do
         n=$((n+1))
-        if [ ! -f "$target" ]; then why="NoMount 没有加载：$target"; break; fi
-        if [ "$(stat -c %s "$target")" != "$size" ]; then why="文件大小不对：$target"; break; fi
-        if [ "$(stat -c %C "$target")" != "$label" ]; then why="文件标签不对：$target"; break; fi
+        f=$target
+        [ -f "$f" ] || f="/proc/1/root$target"
+        if [ ! -f "$f" ]; then why="mountify 没有挂载：$target"; break; fi
+        if [ "$(stat -c %s "$f")" != "$size" ]; then why="文件大小不对：$target"; break; fi
+        if [ "$(stat -c %C "$f")" != "$label" ]; then why="文件标签不对：$target"; break; fi
     done < "$P/files.tsv"
     [ -n "$why" ] || [ "$n" -gt 0 ] || why='文件清单为空'
-fi
-NM=/data/adb/modules/nomount/bin/nm
-mounted() {
-    while read -r a b c d point rest; do [ "$point" != "$1" ] || return 0; done < /proc/1/mountinfo
-    return 1
-}
-good() { [ "$(sha "$1")" = "$ours" ] && [ "$(stat -c %C "$1")" = "$label" ]; }
-# 顺序不能反：先加规则的话，原来的挂载就再也卸不掉了
-swap() {
-    real="$M/early/$source"
-    chown 0:0 "$real" && chmod 0644 "$real" && chcon "$label" "$real" && good "$real" || {
-        echo "KEPT_BIND 备用清单不对，保留挂载：$target"
-        return
-    }
-    umount "$target" || umount -l "$target" || { echo "KEPT_BIND 卸不掉，保留挂载：$target"; return; }
-    if timeout 3 "$NM" rule add "$target" "$real" && good "$target"; then
-        if mounted "$target"; then echo "SWAPPED 还有残留挂载：$target"; else echo "SWAPPED $target"; fi
-        return
-    fi
-    timeout 3 "$NM" rule del "$target"
-    if mount -o bind "$real" "$target" && good "$target"; then
-        echo "KEPT_BIND NoMount 规则没成功，改回挂载：$target"
-    else
-        why="清单换接失败：$target"
-    fi
-}
-if [ -z "$why" ]; then
-    echo "FILES_OK $n"
-    while IFS="$tab" read -r source target stock ours label; do
-        swap </dev/null
-        [ -z "$why" ] || break
-    done < "$P/vintf.tsv"
-fi
-if [ -n "$why" ]; then
-    echo "FALLBACK $why"
-    echo "$why" > "$P/blocked"
-    sync
-    # 只有确认停用标记写成功才重启，避免反复重启
-    if [ -s "$P/blocked" ] && [ ! -e "$P/rebooted" ]; then
-        : > "$P/rebooted"
-        sync
-        [ -e "$P/rebooted" ] && reboot
-    fi
-    exit 0
 fi
 
 # 只整理杜比数据目录的权限，不删除、不重建数据库
@@ -90,5 +49,30 @@ prepare_data() {
         chown 1013:1013 "$f" && chmod 0600 "$f" && chcon u:object_r:vendor_data_file:s0 "$f" || return 1
     done
 }
+
+if [ -n "$why" ]; then
+    echo "FALLBACK $why"
+    echo "$why" > "$P/blocked"
+    sync
+    # 停用标记写成功后，下次开机不让 mountify 挂载本模块
+    if [ -s "$P/blocked" ]; then
+        : > "$M/skip_mount" 2>/dev/null
+        sync
+        # 只有确认停用标记写成功才重启，避免反复重启
+        if [ ! -e "$P/rebooted" ]; then
+            : > "$P/rebooted"
+            sync
+            [ -e "$P/rebooted" ] && reboot
+        fi
+    fi
+    exit 0
+fi
+
+echo "FILES_OK $n"
 if prepare_data; then echo DATA_OK; else echo DATA_FAILED; fi
+# 三个杜比服务：清单和文件都确认到位后才拉起
+for s in mio-dolby-hidl mio-dolby-dms mio-dolby-codec; do
+    setprop ctl.start "$s"
+    echo "START $s -> $(getprop init.svc.$s)"
+done
 echo "GATE_OK $(cat /proc/uptime)"

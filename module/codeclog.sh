@@ -5,6 +5,8 @@ M=${0%/*}
 . "$M/common.sh"
 [ "$(conf SAVE_LOG)" != 0 ] && [ ! -e "$M/remove" ] || exit 0
 pid=$(getprop init.svc_debug_pid.mio-dolby-codec)
+# 迟到开机时服务不是 init 拉的，没有 svc_debug_pid，用 pidof 兜底
+case "$pid" in ''|*[!0-9]*) pid=$(pidof dolbycodecservice) ;; esac
 case "$pid" in ''|*[!0-9]*) exit 0 ;; esac
 umask 077
 mkdir -p "$LOGS"

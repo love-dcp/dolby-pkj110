@@ -1,22 +1,22 @@
-# 杜比全景+解码器（PJZ110 / NoMount 版）
+# 杜比全景+解码器（PKJ110 / Mountify 版）
 
-[![CI](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/ci.yml)
-[![Release](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/release.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/release.yml)
+[![CI](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/ci.yml)
+[![Release](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/release.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-面向 **一加 13（PJZ110）· Android 17（ColorOS 17）· KernelSU + NoMount** 的杜比全景声模块修复、二进制补丁与构建源码。
+面向 **Find X8 UItra（PKJ110）· Android 17（ColorOS 17）· KernelSU + Mountify** 的杜比全景声模块修复、二进制补丁与构建源码。
 
 当前版本：`1.5.4`（`versionCode 133`）。原模块作者：科比；修复与增强：Andrea-lyz。
 
-> **免责声明与版权说明**：本仓库 Git 源码树包含原创的补丁代码、脚本、测试工具与文档，以及 `module/hrir/` 下的第三方头部模型数据（SADIE II：Apache 2.0；FABIAN：CC BY-NC-SA 4.0，仅限非商业使用，详见 [`module/hrir/NOTICE.txt`](module/hrir/NOTICE.txt)）；**不包含**签名私钥、OEM 系统库及 OPLUS 原厂空间音频数据（头部模型在手机上以原厂文件为底拼接）。科比原模块底包另附于 [upstream-base Release](https://github.com/Andrea-lyz/dolby-pjz110-fix/releases/tag/upstream-base) 供本地复现构建使用，版权归原作者及杜比/OEM 厂商所有。
+> **免责声明与版权说明**：本仓库 Git 源码树包含原创的补丁代码、脚本、测试工具与文档，以及 `module/hrir/` 下的第三方头部模型数据（SADIE II：Apache 2.0；FABIAN：CC BY-NC-SA 4.0，仅限非商业使用，详见 [`module/hrir/NOTICE.txt`](module/hrir/NOTICE.txt)）；**不包含**签名私钥、OEM 系统库及 OPLUS 原厂空间音频数据（头部模型在手机上以原厂文件为底拼接）。科比原模块底包另附于 [upstream-base Release](https://github.com/Andrea-lyz/dolby-PKJ110-fix/releases/tag/upstream-base) 供本地复现构建使用，版权归原作者及杜比/OEM 厂商所有。
 
 ---
 
 ## 和官方杜比机相比
 
-以一加 11（PHB110，原生杜比）为参照，在 PJZ110 上用耳机听全景声：
+以一加 11（PHB110，原生杜比）为参照，在 PKJ110 上用耳机听全景声：
 
-| 项目 | 官方杜比机（一加 11） | 本模块（PJZ110） |
+| 项目 | 官方杜比机（一加 11） | 本模块（PKJ110） |
 |---|---|---|
 | AC4 有对象（A-JOC） | 只解成双声道 | **解成 7.1.4** 交给手机空间音频按位置渲染，转头有效 |
 | AC4 IMS（QQ音乐、Amazon Music） | 识别，可转头 | 默认原样送出杜比做好的双耳声；可改为交给空间音频（转头有效），另有 IMS 调音 |
@@ -46,8 +46,8 @@
 3. **配合系统空间音频与 AC-3 / E-AC-3 支持**（`patch/nuplayer.S`、`patch/hook_dms.c`、`patch/hook.c`、`module/player.sh`、`module/spat.sh`）
    - 耳机空间音频开启时，多声道 E-AC-3 以 12 声道输出给 Spatializer；空间音频正在处理时解码器自动停用自身虚拟环绕，避免双重环绕。
    - 蓝牙设备切换时同步通知杜比音效核心与解码器。
-4. **NoMount 零新建目录与开机保护体系**（`module/`）
-   - 早期分步校验 + 启动前切换 NoMount 规则，开机后无残留挂载；开机失败或系统更新自动停用。
+4. **Mountify 零新建目录与开机保护体系**（`module/`）
+   - 早期分步校验 + 启动前切换 Mountify 规则，开机后无残留挂载；开机失败或系统更新自动停用。
    - 不新建 `/system_ext/lib64/dolbyaidl`、`/vendor/etc/dolby`、`/system_ext/priv-app/LunarisDolby` 等目录，避免上级目录链接数异常。
    - 崩溃自动存档（`crash.sh`、`codeclog.sh`）。
 5. **杜比 App 修复与实时音频信息通知**（`app/src/`、`app/helper/audioinfo.c`）
@@ -66,11 +66,11 @@
    - 用法、数据链路与实现细节见下方 [头部追踪 3D 可视化页](#头部追踪-3d-可视化页)。
 7. **耳机空间音频换用 SADIE II / FABIAN 头部模型**（详见下方 [耳机空间音频头部模型](#耳机空间音频头部模型)）（`module/hrir.sh`、`tools/spatializer/sofa2room.py`、`HrirRow.java`）
    - 把手机自带空间音频房间模型里的直达声 HRIR（250 个方向）换成 [SADIE II](https://www.york.ac.uk/sadie-project/database.html)（University of York，Apache 2.0，doi:10.3390/app8112029）的 KU100（D1）、KEMAR（D2），或 TU Berlin 的 [FABIAN](https://doi.org/10.14279/depositonce-5718)（CC BY-NC-SA 4.0，仅限非商业使用）实测数据，早期反射与混响仍是原厂；默认 D2，转头时声像变化更平滑（相邻 5° 频谱跳变中位数由 3.17 dB 降到 1.32 dB）。
-   - 仓库只含上述数据（出处与许可见 `module/hrir/NOTICE.txt`），手机上以原厂文件为底拼接并校验；通过 NoMount 路径规则生效，不改系统文件、不挂载。`config.conf` 的 `HRIR`（`0` 原厂 / `1` D1 / `2` D2 / `3` FABIAN）或杜比 App「高级」页切换，**换完断开再连上耳机生效**。
+   - 仓库只含上述数据（出处与许可见 `module/hrir/NOTICE.txt`），手机上以原厂文件为底拼接并校验；通过 Mountify 路径规则生效，不改系统文件、不挂载。`config.conf` 的 `HRIR`（`0` 原厂 / `1` D1 / `2` D2 / `3` FABIAN）或杜比 App「高级」页切换，**换完断开再连上耳机生效**。
 8. **游戏杜比全景声（三角洲行动等）**（详见下方 [游戏杜比全景声](#游戏杜比全景声)）（`module/atmosgame.sh`、`patch/hook_gdp.c`）
-   - 三角洲行动等用 Wwise 杜比插件的游戏，要系统能建 5.1.2 播放器才开「杜比全景声」；PJZ110 上被 OPLUS 在 `libwilhelm.so` 里加的检查拦下（音效类型是 `audiox` 就拒绝）。
+   - 三角洲行动等用 Wwise 杜比插件的游戏，要系统能建 5.1.2 播放器才开「杜比全景声」；PKJ110 上被 OPLUS 在 `libwilhelm.so` 里加的检查拦下（音效类型是 `audiox` 就拒绝）。
    - 默认走**官方做法**（`ATMOS_GAME=3`），和一加 11 等原生杜比机一致：游戏的 5.1.2 由杜比游戏音效 `DAP_game` 在 AudioFlinger 混音时渲染成双声道。模块补齐了游戏音效、它的 AIDL 外壳（补成 8 进 2 出）、一加 11 的 `libgameextimpl.so`，并改掉 AudioFlinger 里“音效类型是 dolby 才用游戏音效”的判断。真机对局实测：方位清楚、0 次欠载。
-   - 也可选交给手机自带空间音频渲染（`1`，可转头）或只打开不渲染（`2`）。全部开机时以原厂文件为底改字节、校验后用 NoMount 规则替换，不改系统文件，不碰游戏进程。
+   - 也可选交给手机自带空间音频渲染（`1`，可转头）或只打开不渲染（`2`）。全部开机时以原厂文件为底改字节、校验后用 Mountify 规则替换，不改系统文件，不碰游戏进程。
 
 完整技术演进与真机测试记录见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -152,7 +152,7 @@ audioinfo（抽象 socket，只认杜比 App 的 uid） ── spatial_bridge �
 | `2`（默认） | KEMAR | SADIE II D2（KEMAR） | 成年人平均体型，带躯干，最通用；转头最平滑 | 1.32 dB | Apache 2.0 |
 | `3` | FABIAN | TU Berlin FABIAN（头正对躯干） | 真人头型取模，带躯干；上下方向感更像真人，8 kHz 附近稍暗 | 1.95 dB | CC BY-NC-SA 4.0（仅限非商业） |
 
-真机试听（PJZ110 · 蓝牙耳机）：静听时几档差别很小；差别主要在**转头**——相邻方向衔接越顺，声像越"钉"在原位。
+真机试听（PKJ110 · 蓝牙耳机）：静听时几档差别很小；差别主要在**转头**——相邻方向衔接越顺，声像越"钉"在原位。
 
 ### 使用
 
@@ -166,7 +166,7 @@ audioinfo（抽象 socket，只认杜比 App 的 uid） ── spatial_bridge �
 - **只换直达声 HRIR**：房间模型文件（429,420 字节，int16，无校验）里依次是早期反射 BRIR（16×2×1024）、左右耳直达声 HRIR（各 250 方向 × 256 点，`0x10010` 起共 256,008 字节）、左右附加延迟、球面快速查表（12,602 个格点 × 三角形 + 3 个权重）和三角剖分。只替换 HRIR 那一段，早期反射、混响、查表全部保持原厂。
 - **250 个方向**由查表反推：规整经纬网，0° 圈 72 个（每 5°）、±15° 各 36、±30° 各 24、±45° 各 12、±60° 各 10、±75° 各 6、两极各 1；方位以左为正、仰角以上为正（已用左右耳时间差和频谱核对，并以"左右耳 HRIR 对调后 5.1 测试音整体左右对调"真机证实文件确实被使用）。
 - **转换**（`tools/spatializer/sofa2room.py`）：每个方向取 SOFA 里同方向实测；没有正好同方向的，取最近 3 个测量点按角距离反比加权（FABIAN 最远差 1°）。可先卷积扩散场均衡滤波器，非 48 kHz 的重采样到 48 kHz；再整体平移让直达声起点对齐原厂、按 200 Hz–1 kHz 能量对齐原厂电平。SADIE II 直接用其已扩散场均衡的 48 kHz 256 点版本；FABIAN 先卷积库内 `FABIAN_CTF_measured_inverted_smoothed`。
-- **不放原厂数据、不改系统文件**：仓库和模块只带第三方 HRIR 段（`module/hrir/*.hrir`）。`module/hrir.sh` 在手机上以原厂房间模型为底拼出完整文件，拼前核对原厂 SHA-256、拼后核对结果 SHA-256（与试听版逐字节一致），原厂文件变了（如系统更新）就不替换；再用 NoMount 路径规则（`nm rule add`）把两个路径指向拼好的文件，不挂载、规则只在内存里。
+- **不放原厂数据、不改系统文件**：仓库和模块只带第三方 HRIR 段（`module/hrir/*.hrir`）。`module/hrir.sh` 在手机上以原厂房间模型为底拼出完整文件，拼前核对原厂 SHA-256、拼后核对结果 SHA-256（与试听版逐字节一致），原厂文件变了（如系统更新）就不替换；再用 Mountify 路径规则（`nm rule add`）把两个路径指向拼好的文件，不挂载、规则只在内存里。
 - App 经 `audioinfo` 的固定命令 `hrircfg`、`set_hrir <0|1|2|3>`（仅认杜比 App UID）调 `hrir.sh`，成功才写入 `config.conf`。
 
 ### 换成自己的 SOFA 头部模型
@@ -194,7 +194,7 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 2. 进游戏设置把音效 / 音质里的「杜比全景声」打开（以三角洲行动为例）。
 3. 戴耳机进对局即可；扬声器下同样生效。
 
-> ⚠️ **不要把游戏排除在模块之外**：在 NoMount 里排除了游戏（隐藏 / 排除名单），或在 SukiSU / KernelSU 的 App Profile 里给游戏开了「卸载模块」，游戏就看不到本模块改好的系统库，杜比全景声照样打不开（开机自检仍会显示通过，因为自检以 root 身份运行）。想开全景声，就得让这个游戏能看到模块；反作弊方面的风险请自行权衡。
+> ⚠️ **不要把游戏排除在模块之外**：在 Mountify 里排除了游戏（隐藏 / 排除名单），或在 SukiSU / KernelSU 的 App Profile 里给游戏开了「卸载模块」，游戏就看不到本模块改好的系统库，杜比全景声照样打不开（开机自检仍会显示通过，因为自检以 root 身份运行）。想开全景声，就得让这个游戏能看到模块；反作弊方面的风险请自行权衡。
 
 
 | `ATMOS_GAME` | 做法 | 谁来渲染 5.1.2 | 转头 | 改动 |
@@ -210,13 +210,13 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 
 ### 原理
 
-游戏里的杜比插件（`libDolbyAtmosRenderer.so`）用 OpenSL ES 建一个 8 声道、48 kHz、float、5.1.2（`0xC003F`）的播放器，建得出来才开全景声。PJZ110 上有四道关：
+游戏里的杜比插件（`libDolbyAtmosRenderer.so`）用 OpenSL ES 建一个 8 声道、48 kHz、float、5.1.2（`0xC003F`）的播放器，建得出来才开全景声。PKJ110 上有四道关：
 
 | 关卡 | 原因 | 档位 3 的做法 |
 |---|---|---|
 | ① `libwilhelm.so` 的 `checkAtmosGameSupport` | `ro.oplus.audio.effect.type` 含 `audiox`（本机 `audiox_merge`）就拒绝；否则问 `libgameextimpl.so` | `0x21600` 一条 `cbnz` 改成 `b`：跳过 `audiox` 判断，照官方流程交给 `libgameextimpl.so` |
 | ② 本机没有 `libgameextimpl.so` | ColorOS 只给原生杜比机带 | 挂上一加 11（PHB110）的原厂 `/system_ext/lib64/libgameextimpl.so`（接口偏移与本机一致）。它看系统里注册了 `DAP_game` 就说支持，并在混音时建游戏音效 |
-| ③ 系统没有杜比游戏音效 | 只带了普通杜比音效 | 模块带上 `libswgamedap.so`（放成 `/vendor/lib64/soundfx/libswgdp.so`）和它要的 `libspatializerparamstorage.so`，在 `/odm/etc/audio_effects_config.xml` 登记 `gamedap`（uuid `3783c334-…`，type `12ea851f-…`）。PJZ110 的音效 HAL 是 AIDL，所以由杜比音效的 AIDL 外壳 `libswdapaidl.so` 改出一份 `libswgdpaidl.so`（三处同长字符串 + `patch/hook_gdp.c`） |
+| ③ 系统没有杜比游戏音效 | 只带了普通杜比音效 | 模块带上 `libswgamedap.so`（放成 `/vendor/lib64/soundfx/libswgdp.so`）和它要的 `libspatializerparamstorage.so`，在 `/odm/etc/audio_effects_config.xml` 登记 `gamedap`（uuid `3783c334-…`，type `12ea851f-…`）。PKJ110 的音效 HAL 是 AIDL，所以由杜比音效的 AIDL 外壳 `libswdapaidl.so` 改出一份 `libswgdpaidl.so`（三处同长字符串 + `patch/hook_gdp.c`） |
 | ④ AudioFlinger 不让用游戏音效 | `PlaybackThread` 构造时读 `ro.oplus.audio.effect.type`，等于 `dolby` 才置位（对象 `+0x43fc`） | 不改属性（音频策略、音效中心也在读），把 `libaudioflinger.so` 读这一位的三处 `b.ne` 改成 `nop`（`0x14a464`、`0x14d0cc`、`0x151cbc`） |
 
 **8 进 2 出外壳补丁**（`patch/hook_gdp.c`）：原外壳只会“进几个声道出几个声道”——配置杜比库时输出照抄输入，处理量取输入、输出两边可用量的较小值，5.1.2 进、双声道出时只处理四分之一，音轨卡住。补丁三处：
@@ -225,7 +225,7 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 - `EffectImpl::process`：输出可写量按「输入帧大小 / 输出帧大小」换算成输入样本数。
 - `effectProcessImpl`：每次读 N 帧 × 8 声道、写 N 帧 × 2 声道，经栈上缓冲分块转写（只会写到已读过的输入上）；输入输出声道相同时和原来完全一样。
 
-**生效方式**：游戏音效（③）随模块平时加载，没人用时不建；①②④由 `module/atmosgame.sh` 在 post-fs-data（zygote 和 audioserver 启动前）按档位处理——核对原厂 SHA-256，以手机上的原厂文件为底改字节，校验结果后用 NoMount 路径规则替换。任何一样对不上就整档不开，其他功能照常。规则只在内存里，改成 `0` 或停用模块重启即恢复。
+**生效方式**：游戏音效（③）随模块平时加载，没人用时不建；①②④由 `module/atmosgame.sh` 在 post-fs-data（zygote 和 audioserver 启动前）按档位处理——核对原厂 SHA-256，以手机上的原厂文件为底改字节，校验结果后用 Mountify 路径规则替换。任何一样对不上就整档不开，其他功能照常。规则只在内存里，改成 `0` 或停用模块重启即恢复。
 
 ### 自检
 
@@ -233,7 +233,7 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 
 | 结论 | 卡在哪 | 常见原因 |
 |---|---|---|
-| 通过：游戏能开全景声，5.1.2 由杜比游戏音效渲染成双声道 | — | 系统这边全通。游戏仍开不了时，先查游戏是否在 NoMount 里被排除、或开了「卸载模块」（见下），再查是否冷启动、游戏版本 |
+| 通过：游戏能开全景声，5.1.2 由杜比游戏音效渲染成双声道 | — | 系统这边全通。游戏仍开不了时，先查游戏是否在 Mountify 里被排除、或开了「卸载模块」（见下），再查是否冷启动、游戏版本 |
 | 没通过：开机时没换上系统库 | 开机替换 | 系统更新后原厂库变了，附 `post-fs-data` 日志原因 |
 | 没通过：游戏会被拒——系统里找不到杜比游戏音效（DAP_game） | ②③ | 音效配置被别的音频模块覆盖，或游戏音效库没加载 |
 | 没通过：游戏会被拒——系统建不出 5.1.2 播放器 | ① | `libwilhelm` 检查没放行 |
@@ -241,15 +241,15 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 | 没通过：AudioFlinger 没交给杜比游戏音效 | ④ | `libaudioflinger` 判断没改上 |
 | 没通过：杜比游戏音效没按 5.1.2 进、双声道出建起来 | ③ 外壳 | 外壳补丁不对 |
 
-想手动再跑一次：`su -c 'sh /data/adb/modules/dolby_pjz110_fix/atmoscheck.sh'`。
+想手动再跑一次：`su -c 'sh /data/adb/modules/dolby_PKJ110_fix/atmoscheck.sh'`。
 
-**自检通过、游戏里仍打不开**：冷启动游戏进到大厅后运行 `su -c 'logcat -d | grep -iE "gameext|DA4MG|Atmos"'`。正常时游戏进程会依次打出 `loadExtlib: successed to dlopen lib: libgameextimpl.so`、`GameExtImpl: … Found effect "DAP_game"`、`Device can support 5.1.2 Atmos Game`；如果只有 `Do not support Atmos game content` 和 `Device does not support Atmos Game`、一条 `GameExtImpl` 都没有，说明游戏看不到模块——几乎都是在 NoMount 里排除了游戏，或给游戏开了「卸载模块」。
+**自检通过、游戏里仍打不开**：冷启动游戏进到大厅后运行 `su -c 'logcat -d | grep -iE "gameext|DA4MG|Atmos"'`。正常时游戏进程会依次打出 `loadExtlib: successed to dlopen lib: libgameextimpl.so`、`GameExtImpl: … Found effect "DAP_game"`、`Device can support 5.1.2 Atmos Game`；如果只有 `Do not support Atmos game content` 和 `Device does not support Atmos Game`、一条 `GameExtImpl` 都没有，说明游戏看不到模块——几乎都是在 Mountify 里排除了游戏，或给游戏开了「卸载模块」。
 
 **手动排查**：
 
 ```bash
 # 状态：atmosgame <设置> <现在>，两个数字相同即生效
-adb shell su -c 'sh /data/adb/modules/dolby_pjz110_fix/atmosgame.sh status'
+adb shell su -c 'sh /data/adb/modules/dolby_PKJ110_fix/atmosgame.sh status'
 # 进对局后应看到：找到 DAP_game、建出游戏音效、5.1.2 进双声道出
 adb logcat -d | grep -E 'isSupportAtmosGame|Atmos Game|GAMEEXT|DlbDapBufferAdapter: configure|DlbGameDap2Process: process'
 # 5.1.2 音轨（000C003F，用途 e=游戏）在混音线程上，Underruns 为 0
@@ -267,7 +267,7 @@ adb shell dumpsys media.audio_flinger | grep -E 'Output thread|000C003F'
 | 目录 / 文件 | 说明 |
 |---|---|
 | `patch/` | ARM64 独立 C/汇编补丁（`hook.c`、`hook_dms.c`、`hook_ac4.c`、`hook_gdp.c`、`nuplayer.S`）、链接脚本、ELF 补丁器（`patch_libs.py`）、AArch64 指令级解释器（`a64sim.py`）及单测（`run_hook_*.py`、`test_hook*.c`） |
-| `module/` | KernelSU / NoMount 模块脚本、开机保护、空间音频监控、头部模型切换（`hrir.sh`、`hrir/` 第三方 HRIR 数据与 `NOTICE.txt`）、游戏杜比全景声与开机自检（`atmosgame.sh`、`atmoscheck.sh`）、日志存档与 `config.conf` |
+| `module/` | KernelSU / Mountify 模块脚本、开机保护、空间音频监控、头部模型切换（`hrir.sh`、`hrir/` 第三方 HRIR 数据与 `NOTICE.txt`）、游戏杜比全景声与开机自检（`atmosgame.sh`、`atmoscheck.sh`）、日志存档与 `config.conf` |
 | `app/` | 杜比 App 增量 Java 修复源码（`app/src`，含 `info/` 音频信息通知、AC4 IMS 实时设置与空间音频头部模型卡片、`headtrack/` 头部追踪可视化页、`fix/` 场景与应用音效修复）、编译用占位类（`app/stubs`）与原生辅助程序（`app/helper/audioinfo.c`、游戏杜比自检探针 `app/helper/atmosprobe.c`） |
 | `tools/spatializer/` | 空间音频参数工具：SOFA 头部模型转房间模型（`sofa2room.py`）、`HP_*.bin` 参数读写（`hp_bin.py`） |
 | `tests/` | 完整模拟刷机/开机测试（`simulate.sh`）、Java 单测（`run_java.py`，含头部追踪 `HeadTrackTest`）、`audioinfo` 单测（`test_audioinfo.py`）、真机解码探测工具（`probe/`、`ac4core/`）、OpenSL ES 5.1.2 探针（`slprobe/`） |
@@ -299,20 +299,20 @@ python3 tests/run_java.py
 
 | 路径 | 说明 | SHA-256 |
 |---|---|---|
-| `一加13官方c17103杜比全景+解码器_KSU_1.zip` | 科比原模块安装包（[Releases 下载](https://github.com/Andrea-lyz/dolby-pjz110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip)） | `6a3af66bb7e6a013d1feb50f9495186587e403e641ee98c4b7daa06c6b6eb86d` |
-| `stock/liboplusmediaplayerservice.so` | PJZ110 原系统 `/system_ext/lib64` 库（仅校验，不进包） | `a5ecaec1d3215f08ed62989806ba81c3562b504f6b359fb8d82ee31a0f67ac1c` |
-| `stock/libmediaplayerservice.so` | PJZ110 原系统 `/system/lib64` 库（仅校验，不进包） | `d451f3702175cbc4ca218b00e54042cedbacaf7860437900fbc2ca7659d3bcc0` |
+| `Find X8 UItra官方c17103杜比全景+解码器_KSU_1.zip` | 科比原模块安装包（[Releases 下载](https://github.com/Andrea-lyz/dolby-PKJ110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip)） | `6a3af66bb7e6a013d1feb50f9495186587e403e641ee98c4b7daa06c6b6eb86d` |
+| `stock/liboplusmediaplayerservice.so` | PKJ110 原系统 `/system_ext/lib64` 库（仅校验，不进包） | `a5ecaec1d3215f08ed62989806ba81c3562b504f6b359fb8d82ee31a0f67ac1c` |
+| `stock/libmediaplayerservice.so` | PKJ110 原系统 `/system/lib64` 库（仅校验，不进包） | `d451f3702175cbc4ca218b00e54042cedbacaf7860437900fbc2ca7659d3bcc0` |
 | `stock/gamedap/libswgamedap.so` | 杜比游戏音效核心，取自 [hardware_dolby_OP13](https://github.com/Andrea-lyz/hardware_dolby_OP13) `proprietary/vendor/lib64/soundfx/` | `fc13739ce7a61e811d64e7f3c600456605e42e3cebfab64d5a4ab8679cb34302` |
 | `stock/gamedap/libspatializerparamstorage.so` | 同上 `proprietary/vendor/lib64/` | `6b839d1793930fed6da6a36c163be1f0e1b24322105af7ae73526c508c4d9b88` |
 | `stock/gamedap/libgameextimpl.so` | 一加 11（PHB110）原系统 `/system_ext/lib64` 库 | `31a368f979d6b36df3241ada2acb27f74bf3a8926910250a948eb34db175754c` |
 
 ```bash
 # 下载科比原模块底包到仓库根目录
-curl -fL -o "一加13官方c17103杜比全景+解码器_KSU_1.zip" \
-  https://github.com/Andrea-lyz/dolby-pjz110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip
+curl -fL -o "Find X8 UItra官方c17103杜比全景+解码器_KSU_1.zip" \
+  https://github.com/Andrea-lyz/dolby-PKJ110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip
 
 python3 build_app.py          # 生成 app/out/（首次会生成本地签名或使用 KEYSTORE_PATH）
-python3 build.py              # 生成 dist/dolby_pjz110_fix-1.5.4.zip
+python3 build.py              # 生成 dist/dolby_PKJ110_fix-1.5.4.zip
 python3 patch/run_hook_ac4.py # AC-4 补丁逐条指令仿真（1555 项，100% 指令覆盖）
 bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 项）
 ```
@@ -323,8 +323,8 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 
 推送 `v*` 标签（如 `git tag v1.5.4 && git push origin v1.5.4`）或在 Actions 页面手动触发 **Release** 即可自动创建 GitHub Release 并附带 `CHANGELOG.md` 对应章节和 `SHA256SUMS.txt`：
 
-- **默认模式（不配 Secrets）**：自动验证全部开源补丁与单测，并发布 `dolby-pjz110-fix-patches-<tag>.tar.gz`；完整模块包可手动附到 Release 页面。
-- **全自动打包模式（可选 Secrets）**：在仓库 `Settings → Secrets and variables → Actions` 配置私有底包访问凭证与签名后，Actions 会在构建环境里自动拉取、校验、跑完 1,555 + 190 项测试并发布完整 `dolby_pjz110_fix-<version>.zip`：
+- **默认模式（不配 Secrets）**：自动验证全部开源补丁与单测，并发布 `dolby-PKJ110-fix-patches-<tag>.tar.gz`；完整模块包可手动附到 Release 页面。
+- **全自动打包模式（可选 Secrets）**：在仓库 `Settings → Secrets and variables → Actions` 配置私有底包访问凭证与签名后，Actions 会在构建环境里自动拉取、校验、跑完 1,555 + 190 项测试并发布完整 `dolby_PKJ110_fix-<version>.zip`：
   - **推荐（私有资产仓库）**：
     - `ASSETS_TOKEN`：仅对私有资产仓（默认 `<owner>/<repo>-assets`、标签 `base-v1`）有 `Contents: Read-only` 权限的 Fine-grained PAT。该 Release 需含 `orig_dolby_ksu.zip`、`liboplusmediaplayerservice.so`、`libmediaplayerservice.so`，以及游戏杜比的 `libswgamedap.so`、`libspatializerparamstorage.so`、`libgameextimpl.so`（同名平铺上传）
     - `APK_KEYSTORE_B64`：`base64` 编码的 PKCS12 签名密钥库（可选配 `APK_KEYSTORE_PASS` / `APK_KEY_ALIAS`）
@@ -340,7 +340,7 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 ### 快速方式：交给 AI 只读手机自动适配（推荐）
 
 **准备条件**：
-1. 电脑已克隆本仓库，并准备好底包 `一加13官方c17103杜比全景+解码器_KSU_1.zip`（或你要移植的同系列杜比底包）、`adb`、Python 3、JDK 21 与 Android NDK 29。
+1. 电脑已克隆本仓库，并准备好底包 `Find X8 UItra官方c17103杜比全景+解码器_KSU_1.zip`（或你要移植的同系列杜比底包）、`adb`、Python 3、JDK 21 与 Android NDK 29。
 2. 手机已开启 USB 调试连上电脑，且已获取 Root 权限（KernelSU / APatch / Magisk）。
 3. 用任意支持终端工具的 AI 编程助手打开本仓库目录，**完整复制下方提示词发给 AI**（全程先只读采集，未经你确认不会修改手机或刷入任何文件）：
 
@@ -358,7 +358,7 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 1. 设备与系统：`ro.product.model`、`ro.product.device`、`ro.build.version.sdk`、`ro.build.version.release`、`ro.build.fingerprint`、`ro.boot.slot_suffix`。
 2. Root 与当前元模块（支持按我当前元模块自动适配）：
    - 检测 Root 方案（KernelSU / APatch / Magisk），检查 `/data/adb/ksud initrc --help` 与 `/data/adb/ksu/bin/busybox` 是否可用。
-   - 读取 `/data/adb/metamodule` 指向路径及其 `module.prop`（以及 `/data/adb/modules/` 下的挂载类元模块，如 NoMount、meta-overlayfs、magic_mount / meta-magic_mount、meta-hybrid、Mountify 等），识别我当前正在使用的元模块与版本。
+   - 读取 `/data/adb/metamodule` 指向路径及其 `module.prop`（以及 `/data/adb/modules/` 下的挂载类元模块，如 Mountify、meta-overlayfs、magic_mount / meta-magic_mount、meta-hybrid、Mountify 等），识别我当前正在使用的元模块与版本。
 3. 原厂 VINTF 清单与音效配置（计算 SHA-256 并检查路径是否存在、是否已含杜比声明）：
    - `/system_ext/etc/vintf/manifest.xml`
    - `/vendor/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml`（若不存在，排查 `/vendor/etc/vintf/manifest/` 下实际清单文件）
@@ -373,8 +373,8 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 基于只读结果，向我汇报：
 1. 属于 README 中的哪一档移植（OTA 小更新 / 同系新机型 / 不同版本杜比库），列出全部差异与潜在冲突。
 2. **元模块适配选项**（按我手机当前检测到的元模块给出推荐方案并让我确认）：
-   - 若当前是 **NoMount**：沿用 `NoMount` 校验、`gate.sh` 的 `nm rule add` 换接与零新建目录防检测布局，按需更新 `NM_DIR` / `NM_MIN`。
-   - 若当前是 **meta-overlayfs / magic_mount / meta-hybrid / Magisk 等其他元模块**（或我想切换到其他元模块）：说明如何移除/替换 `common.sh` 中的 `nomount_problem`、`customize.sh` 中的 `nm rule list` 校验，以及 `gate.sh` 中如何跳过 `nm rule add` 换接（保留 `early.sh` 只读 bind mount 或按目标元模块机制安全挂载），同时保留 `files.tsv` 到位检查与防变砖回退。
+   - 若当前是 **Mountify**：沿用 `Mountify` 校验、`gate.sh` 的 `nm rule add` 换接与零新建目录防检测布局，按需更新 `NM_DIR` / `NM_MIN`。
+   - 若当前是 **meta-overlayfs / magic_mount / meta-hybrid / Magisk 等其他元模块**（或我想切换到其他元模块）：说明如何移除/替换 `common.sh` 中的 `Mountify_problem`、`customize.sh` 中的 `nm rule list` 校验，以及 `gate.sh` 中如何跳过 `nm rule add` 换接（保留 `early.sh` 只读 bind mount 或按目标元模块机制安全挂载），同时保留 `files.tsv` 到位检查与防变砖回退。
    - 若不是 KernelSU（无 `initrc`）：说明 `initrc/dolby.rc` 服务启动方式的替代方案或限制。
 3. VINTF / `audio_effects_config.xml` 合并方案、系统播放器补丁（定位新偏移或暂安全跳过）、`spat.sh` / `audioinfo` 格式适配项。
 4. 游戏杜比全景声：按 README「移植」各场景里的游戏杜比清单判断能用哪一档、需要重定位哪些偏移；不确定时先让 `ATMOS_GAME` 默认 `0`。
@@ -393,7 +393,7 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 测试全绿后告诉我生成好的 `dist/*.zip` 路径、SHA-256、具体改动清单以及刷入后的真机验收步骤；未经我明确同意不要执行刷入或重启。
 ```
 
-### 场景一：同一机型系统 OTA 小更新（PJZ110 / ColorOS 17）
+### 场景一：同一机型系统 OTA 小更新（PKJ110 / ColorOS 17）
 
 若仅升级了系统小版本（指纹变化，杜比库本身不变）：
 
@@ -420,8 +420,8 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 在场景一基础上，还需核对以下位置：
 
 1. **机型与安卓版本白名单**：
-   - `module/customize.sh`：修改 `ro.product.model`（当前 `PJZ110`）与 `ro.build.version.sdk`（当前 `37`）；`module/early/early.sh` 会自动读取安装时写入的 `build.conf`，无需硬编码。
-   - `module/common.sh`：如目标系统使用不同的元模块或 `NoMount` 版本，按需调整 `NM_DIR` / `NM_MIN` 与 `BASE_DESC`。
+   - `module/customize.sh`：修改 `ro.product.model`（当前 `PKJ110`）与 `ro.build.version.sdk`（当前 `37`）；`module/early/early.sh` 会自动读取安装时写入的 `build.conf`，无需硬编码。
+   - `module/common.sh`：如目标系统使用不同的元模块或 `Mountify` 版本，按需调整 `NM_DIR` / `NM_MIN` 与 `BASE_DESC`。
 2. **目录冲突与配置路径**：
    - 核对目标机型 `/system_ext/lib64/` 下是否存在与本模块同名的杜比/Codec2 库（`customize.sh` 检测到同名文件会拒绝安装）。
    - 核对 `/odm/etc/dolby/dax-default.xml` 是否存在，否则需调整 `build.py` 中 `TEXT_FIX` 的配置路径。
@@ -463,7 +463,7 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 
 ## 致谢
 
-- 科比：原「一加13官方c17103杜比全景+解码器」KSU 模块
+- 科比：原「Find X8 UItra官方c17103杜比全景+解码器」KSU 模块
 - [hardware_dolby_OP13](https://github.com/Andrea-lyz/hardware_dolby_OP13) / LunarisDolby 上游参考
 - [SADIE II Database](https://www.york.ac.uk/sadie-project/database.html)（University of York，Apache 2.0）：KU100、KEMAR 头部模型。C. Armstrong, L. Thresh, D. Murphy, G. Kearney, "A Perceptual Evaluation of Individual and Non-Individual HRTFs: A Case Study of the SADIE II Database", *Applied Sciences* 8(11), 2029, 2018. [doi:10.3390/app8112029](https://doi.org/10.3390/app8112029)
 - [The FABIAN head-related transfer function data base](https://doi.org/10.14279/depositonce-5718)（TU Berlin，CC BY-NC-SA 4.0）：FABIAN 头部模型。F. Brinkmann, A. Lindau, S. Weinzierl 等，2017。本仓库 `module/hrir/fabian.hrir` 为其改编，同样以 CC BY-NC-SA 4.0 提供，仅限非商业使用

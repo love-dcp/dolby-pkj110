@@ -8,15 +8,16 @@ tab=$(printf '\t')
 show() { echo "—— $1"; cat "$2" 2>/dev/null || echo '（无记录）'; }
 echo '【当前状态】'
 if is_active; then echo '本次开机：已启用'; else echo "本次开机：未启用。$(cat "$P/skip" 2>/dev/null)"; fi
-problem=$(nomount_problem)
-echo "NoMount：${problem:-正常}"
+problem=$(mountify_problem)
+echo "mountify：${problem:-正常}"
 for s in hwservicemanager mio-dolby-hidl mio-dolby-dms mio-dolby-codec vendor.audio-hal-aidl audioserver; do
     echo "$s：$(getprop init.svc.$s)"
 done
 good=0
 bad=0
 while IFS="$tab" read -r source target size label; do
-    if cmp -s "$M/$source" "$target"; then
+    f=$target; [ -f "$f" ] || f="/proc/1/root$target"
+    if cmp -s "$M/$source" "$f"; then
         good=$((good+1))
     else
         bad=$((bad+1))
@@ -28,7 +29,7 @@ sha() { set -- $(sha256sum "$1" 2>/dev/null); echo "$1"; }
 while IFS="$tab" read -r source target stock ours label; do
     if [ "$(sha "$target")" != "$ours" ]; then way='没有替换'
     elif grep -qF " $target " /proc/1/mountinfo; then way='已替换（挂载）'
-    else way='已替换（NoMount 规则）'; fi
+    else way='已替换（bind）'; fi
     echo "清单 ${target##*/}：$way"
 done < "$M/early/vintf.tsv"
 if [ "$(conf FREEZE_OPLUS)" = 1 ]; then echo '音效中心：设置为停用'; else echo '音效中心：设置为不停用'; fi
@@ -67,7 +68,7 @@ if [ "$2" = "$3" ]; then g="$g，已生效"; else g="$g，现在没生效；$(gr
 echo "游戏杜比全景声：$g"
 c=$(/system/bin/sh "$M/atmoscheck.sh" status 2>/dev/null)
 echo "游戏杜比自检：${c:-还没跑（开机稳定后自动跑一次）}"
-case "$c" in 通过*) echo '  （自检以 root 身份运行；游戏若在 NoMount 里被排除、或开了“卸载模块”，游戏里仍会打不开）' ;; esac
+case "$c" in 通过*) echo '  （自检以 root 身份运行；游戏若开了“卸载模块”，游戏里仍会打不开）' ;; esac
 if [ "$(conf AUDIO_INFO)" = 0 ]; then echo '音频信息：设置为不提供'
 elif [ "$(getprop init.svc.mio-dolby-info)" = running ]; then echo '音频信息：后台小程序正常'
 else echo "音频信息：后台小程序没在运行；$(tail -n 1 "$R/audioinfo.log" 2>/dev/null)"; fi
@@ -83,7 +84,10 @@ show '杜比 App 安装' "$R/app-install.log"
 echo "—— 出错存档（$LOGS）"
 if [ "$(conf SAVE_LOG)" = 0 ]; then echo '设置为不存'; else tail -n 10 "$LOGS/errors.log" 2>/dev/null || echo '（无记录）'; fi
 echo '—— 近期相关错误'
-"$BB" timeout 5 logcat -b all -d -t 1500 2>/dev/null | grep -iE 'mio-dolby|dolbycodecservice|vendor\.dolby|swdap|avc: .*denied.*(dms|dolby|mediacodec)' | tail -n 25
+"$BB" timeout 5 logcat -b all -d -t 1500 2>/dev/null \
+    | grep -iE 'mio-dolby|dolbycodecservice|vendor\.dolby|swdap|avc: .*denied.*(dms|dolby|mediacodec)' \
+    | grep -viE 'adbd|adb service|shell,v2|su -c|pgrep -f|service list' \
+    | tail -n 25
 [ -e "$P/blocked" ] || exit 0
 echo
 echo "【保护已触发】$(cat "$P/blocked")"

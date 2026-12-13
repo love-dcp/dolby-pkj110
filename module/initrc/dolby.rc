@@ -42,19 +42,17 @@ on early-init
     exec_start mio-dolby-early
 
 on early-boot
+    # 三个杜比服务由 gate.sh 在确认 mountify 已把文件挂好之后拉起（保持 disabled）
     exec_start mio-dolby-gate
-    start mio-dolby-hidl
-    start mio-dolby-dms
-    start mio-dolby-codec
 
-service mio-dolby-log /system/bin/sh /data/adb/modules/dolby_pjz110_fix/codeclog.sh
+service mio-dolby-log /system/bin/sh /data/adb/modules/dolby_pkj110_mf/codeclog.sh
     user root
     group root
     seclabel u:r:ksu:s0
     disabled
     oneshot
 
-service mio-dolby-crash /system/bin/sh /data/adb/modules/dolby_pjz110_fix/crash.sh
+service mio-dolby-crash /system/bin/sh /data/adb/modules/dolby_pkj110_mf/crash.sh
     user root
     group root
     seclabel u:r:ksu:s0
@@ -84,24 +82,34 @@ on property:init.svc.audioserver=restarting
 on property:init.svc.vendor.audio-hal-aidl=restarting
     start mio-dolby-crash
 
-service mio-dolby-spat /system/bin/sh /data/adb/modules/dolby_pjz110_fix/spat.sh
+service mio-dolby-spat /system/bin/sh /data/adb/modules/dolby_pkj110_mf/spat.sh
     user root
     group root
     seclabel u:r:ksu:s0
     disabled
     oneshot
+
+service mio-dolby-guard /system/bin/sh /data/adb/modules/dolby_pkj110_mf/guard.sh
+    user root
+    group root
+    seclabel u:r:ksu:s0
+    disabled
+    oneshot
+
+on property:init.svc.mio-dolby-codec=running
+    start mio-dolby-guard
 
 on property:init.svc.vendor.audio-hal-aidl=running
     restart mio-dolby-spat
 
-service mio-dolby-info /system/bin/sh /data/adb/modules/dolby_pjz110_fix/audioinfo.sh
+service mio-dolby-info /system/bin/sh /data/adb/modules/dolby_pkj110_mf/audioinfo.sh
     user root
     group root
     seclabel u:r:ksu:s0
     disabled
     oneshot
 
-service mio-dolby-player /system/bin/sh /data/adb/modules/dolby_pjz110_fix/player.sh
+service mio-dolby-player /system/bin/sh /data/adb/modules/dolby_pkj110_mf/player.sh
     user root
     group root
     seclabel u:r:ksu:s0

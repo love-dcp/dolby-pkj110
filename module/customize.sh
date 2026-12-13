@@ -3,43 +3,50 @@ tab=$(printf '\t')
 M="$MODPATH"
 . "$MODPATH/common.sh"
 
-[ "$KSU" = true ] || abort '只支持 KernelSU'
+[ "$KSU" = true ] || abort '只支持 KernelSU（含 KernelSU Next / SukiSU）'
 /data/adb/ksud initrc --help >/dev/null 2>&1 || abort '这个 KernelSU 不支持 initrc'
 [ -x "$BB" ] || abort '缺少 KernelSU busybox'
-[ "$(getprop ro.product.model)" = PJZ110 ] || abort '只支持一加 13（PJZ110）'
-[ "$(getprop ro.build.version.sdk)" = 37 ] || abort '只支持 Android 17'
-[ ! -d "/data/adb/modules/$OLD_ID" ] || abort '请先卸载原来的杜比模块并重启'
-[ ! -d "/data/adb/modules/$TEST_ID" ] || abort '请先卸载之前的测试版（dolby_pjz110_nm）并重启'
-problem=$(nomount_problem)
-[ -z "$problem" ] || abort "NoMount 不可用：$problem"
+[ "$(getprop ro.product.model)" = PKJ110 ] || abort "只支持 OPPO Find X8 Ultra（PKJ110），当前是 $(getprop ro.product.model)"
+[ "$(getprop ro.build.version.sdk)" = 37 ] || abort "只支持 Android 17（SDK 37），当前是 $(getprop ro.build.version.sdk)"
+[ ! -d "/data/adb/modules/$OLD_ID" ] || abort "请先卸载一加 13 版（$OLD_ID）并重启"
+[ ! -d "/data/adb/modules/$OLD_ID2" ] || abort "请先卸载生成器版（$OLD_ID2）并重启"
+problem=$(mountify_problem)
+[ -z "$problem" ] || abort "mountify 不可用：$problem"
 [ -d /metadata ] || abort '没有 /metadata 分区'
 
 sha() { set -- $(sha256sum "$1" 2>/dev/null); echo "$1"; }
-# 解码器的库直接放进 /system_ext/lib64，系统里不能已有同名文件（本模块自己放的除外）
-rules=$("$NM_DIR/bin/nm" rule list 2>/dev/null)
+# 要替换的系统清单先记下来，它们的路径本来就存在
+replace=
+while IFS="$tab" read -r source target stock ours label; do replace="$replace $target"; done < "$MODPATH/early/vintf.tsv"
+replace="$replace /odm/etc/audio_effects_config.xml"
+# 本模块新增的文件在系统里不该已经存在；装过本模块时读到的是替换后的内容，也算正常
 while IFS="$tab" read -r source target size label; do
-    case "$target" in /system_ext/lib64/*/*) continue ;; /system_ext/lib64/*) ;; *) continue ;; esac
     [ -e "$target" ] || continue
-    echo "$rules" | grep -qF "$target -> /data/adb/modules/$ID/" || abort "系统里已有同名库：$target"
+    case " $replace " in *" $target "*) continue ;; esac
+    [ "$(sha "$target")" = "$(sha "$MODPATH/$source")" ] && continue
+    abort "系统里已有同名文件，不能覆盖：$target"
 done < "$MODPATH/files.tsv"
-# 已装本模块时读到的是替换后的内容，也算正常
+# 要替换的系统清单必须和适配的版本一致
 while IFS="$tab" read -r source target stock ours label; do
     now=$(sha "$target")
     [ "$now" = "$stock" ] || [ "$now" = "$ours" ] || abort "系统清单与适配版本不同：$target"
     [ "$(sha "$MODPATH/early/$source")" = "$ours" ] || abort "安装包损坏：$source"
 done < "$MODPATH/early/vintf.tsv"
 . "$MODPATH/stock.conf"
-# 装着本模块时读到的是它替换的内容：本版的，或以前版本的（从旧版直接更新），都算正常
+# 装着本模块时读到的是它替换的内容：本版的，或以前版本的，都算正常
 now=$(sha /odm/etc/audio_effects_config.xml)
 known=
 for s in "$EFFECTS_STOCK" "$EFFECTS_OURS" $EFFECTS_OLD; do [ "$now" != "$s" ] || known=1; done
-[ -n "$known" ] || abort '系统音效配置与适配版本不同'
+[ -n "$known" ] || abort '系统音效配置与适配版本不同（系统更新后需要重新适配）'
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 while IFS="$tab" read -r source mode label; do
     set_perm "$MODPATH/$source" 0 0 "$mode" "$label"
 done < "$MODPATH/labels.tsv"
-for f in "$MODPATH"/*.sh "$MODPATH"/early/*.sh "$MODPATH/audioinfo" "$MODPATH/atmosprobe"; do set_perm "$f" 0 0 0755; done
+for f in "$MODPATH"/*.sh "$MODPATH"/early/*.sh "$MODPATH/audioinfo" "$MODPATH/atmosprobe" "$MODPATH/runs"; do
+    [ -e "$f" ] || continue
+    set_perm "$f" 0 0 0755
+done
 
 P=$(pick_preinit_dir)
 [ ! -L "$P" ] || abort '早期目录是链接，已停止'
@@ -68,21 +75,22 @@ for k in FREEZE_OPLUS FIX_AC3 FIX_SPAT AC4_MC AC4_IMS AUDIO_INFO SAVE_LOG; do
     old=$(sed -n "s/^$k=\([01]\).*/\1/p" "/data/adb/modules/$ID/config.conf" 2>/dev/null | tail -n 1)
     [ -z "$old" ] || sed -i "s/^$k=.*/$k=$old/" "$MODPATH/config.conf"
 done
-old=$(sed -n 's/^AC4_TUNE=\([0-3]\).*/\1/p' "/data/adb/modules/$ID/config.conf" 2>/dev/null | tail -n 1)
-[ -z "$old" ] || sed -i "s/^AC4_TUNE=.*/AC4_TUNE=$old/" "$MODPATH/config.conf"
-old=$(sed -n 's/^ATMOS_GAME=\([0-3]\).*/\1/p' "/data/adb/modules/$ID/config.conf" 2>/dev/null | tail -n 1)
-[ -z "$old" ] || sed -i "s/^ATMOS_GAME=.*/ATMOS_GAME=$old/" "$MODPATH/config.conf"
-old=$(sed -n 's/^HRIR=\([0-3]\).*/\1/p' "/data/adb/modules/$ID/config.conf" 2>/dev/null | tail -n 1)
-[ -z "$old" ] || sed -i "s/^HRIR=.*/HRIR=$old/" "$MODPATH/config.conf"
+for k in AC4_TUNE ATMOS_GAME HRIR; do
+    old=$(sed -n "s/^$k=\([0-3]\).*/\1/p" "/data/adb/modules/$ID/config.conf" 2>/dev/null | tail -n 1)
+    [ -z "$old" ] || sed -i "s/^$k=.*/$k=$old/" "$MODPATH/config.conf"
+done
 
-# 默认不加载；开机检查通过后由 post-fs-data.sh 打开
-touch "$MODPATH/skip_mount"
+# 本模块自己按目录逐个叠（见 common.sh 里的 mount_all），不让 mountify 整目录硬叠：
+# 整目录 overlay 会把 /system_ext/lib64/oplusex/*、/vendor/bin/hw 这些 OPPO 的 opex
+# 子挂载一起盖掉，系统应用会闪退。mountify 继续当元模块挂别的模块，只是跳过本模块。
+rm -f "$MODPATH/skip_mount"
+: > "$MODPATH/skip_mountify"
 [ ! -d "/data/adb/modules/$ID/.runtime" ] || cp -a "/data/adb/modules/$ID/.runtime" "$MODPATH/"
 rm -f "$MODPATH/.runtime/player.off"
 
-ui_print '- 已适配 PJZ110 当前系统和 NoMount'
-ui_print '- 开机失败一次，下次会自动停用'
-ui_print '- 系统更新后会自动停用，重新安装即可'
+ui_print '- 已适配 PKJ110（X8U）当前系统，元模块 mountify 2.0.3 保持不动'
+ui_print '- 模块文件由本模块按目录叠加（只读 overlay），不新建、不覆盖系统目录'
+ui_print '- 开机检查不通过会自动停用（下次开机不挂载），不会反复重启'
 ui_print '- 重启后约 2 分钟，可点“操作”查看状态'
 ui_print '- 杜比 App 会在开机并确认稳定后安装'
 if [ "$(sha /system_ext/lib64/liboplusmediaplayerservice.so)" = "$PLAYER_STOCK" ]; then
@@ -97,10 +105,8 @@ else
     ui_print '- 系统播放器和适配的版本不同，空间音频不给 12 声道，其他功能照常'
 fi
 ui_print '- 耳机空间音频默认用 SADIE II D2 头部模型，转头更平滑；可在杜比 App → 高级里换回原厂'
-# 已装本模块时读到的是改好的副本，也算正常
 if grep -qE "^(STOCK_SHA|OUT_SHA1|OUT_SHA2|OUT_SHA3)=$(sha /system/lib64/libwilhelm.so) " "$MODPATH/atmosgame.sh"; then
-    ui_print '- 游戏（如三角洲行动）可开杜比全景声，由杜比游戏音效渲染（和原生杜比机一样），可在 config.conf 里改'
-    ui_print '  （别在 NoMount 里排除游戏、也别给游戏开“卸载模块”，否则游戏看不到本模块）'
+    ui_print '- 游戏（如三角洲行动）可开杜比全景声，可在 config.conf 里改档位'
 else
     ui_print '- 系统 OpenSL ES 库和适配的版本不同，游戏杜比全景声不改，其他功能照常'
 fi

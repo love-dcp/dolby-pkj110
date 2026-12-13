@@ -1,0 +1,2 @@
+vintf/system_ext.xml	/system_ext/etc/vintf/manifest.xml	9e43a7c680edb0fb0da3fbe18ae72ccc77ecf7b189e319bb777fe339ba40d9ee	7e90836ab65c9203711c79eb806f327ac072861e69233dd1796e616ae5362da2	u:object_r:system_file:s0
+vintf/clearkey.xml	/vendor/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml	287c7bb198db160e2f2f43f2ad8e252e45994232b9e49defeb7f435de00592e0	129075ae373322a04d4223903a19b73030a42c3770b60d298eacb16a419185fe	u:object_r:vendor_configs_file:s0

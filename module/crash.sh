@@ -49,6 +49,19 @@ if [ -n "$down" ]; then
 fi
 
 # 找没存过的崩溃记录
+# 注意：/data/tombstones 里留着调试期的历史崩溃，如果没有基线，第一次跑会把
+# 它们全部当成"新崩溃"存下来（errors.log 里一堆 15:00 的记录、时间戳却是存档
+# 时间，用户看到以为刚崩了）。第一次运行时先把现有的全记为已处理。
+if [ ! -s "$C/seen" ]; then
+    for f in "$TOMB"/tombstone_[0-9][0-9]; do
+        [ -f "$f" ] || continue
+        top=$(head -n 30 "$f")
+        when=$(echo "$top" | sed -n 's/^Timestamp: *//p' | head -n 1)
+        pid=$(echo "$top" | sed -n 's/^pid: *\([0-9]*\).*/\1/p' | head -n 1)
+        [ -n "$when" ] && echo "$when $pid" >> "$C/seen"
+    done
+fi
+
 found=
 for f in "$TOMB"/tombstone_[0-9][0-9]; do
     [ -f "$f" ] || continue
