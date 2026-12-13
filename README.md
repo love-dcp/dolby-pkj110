@@ -1,14 +1,14 @@
 # 杜比全景+解码器（PKJ110 / Mountify 版）
 
-[![CI](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/ci.yml)
-[![Release](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/release.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-PKJ110-fix/actions/workflows/release.yml)
+[![CI](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/ci.yml)
+[![Release](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/release.yml/badge.svg)](https://github.com/Andrea-lyz/dolby-pjz110-fix/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 面向 **Find X8 UItra（PKJ110）· Android 17（ColorOS 17）· KernelSU + Mountify** 的杜比全景声模块修复、二进制补丁与构建源码。
 
 当前版本：`1.5.4`（`versionCode 133`）。原模块作者：科比；修复与增强：Andrea-lyz。
 
-> **免责声明与版权说明**：本仓库 Git 源码树包含原创的补丁代码、脚本、测试工具与文档，以及 `module/hrir/` 下的第三方头部模型数据（SADIE II：Apache 2.0；FABIAN：CC BY-NC-SA 4.0，仅限非商业使用，详见 [`module/hrir/NOTICE.txt`](module/hrir/NOTICE.txt)）；**不包含**签名私钥、OEM 系统库及 OPLUS 原厂空间音频数据（头部模型在手机上以原厂文件为底拼接）。科比原模块底包另附于 [upstream-base Release](https://github.com/Andrea-lyz/dolby-PKJ110-fix/releases/tag/upstream-base) 供本地复现构建使用，版权归原作者及杜比/OEM 厂商所有。
+> **免责声明与版权说明**：本仓库 Git 源码树包含原创的补丁代码、脚本、测试工具与文档，以及 `module/hrir/` 下的第三方头部模型数据（SADIE II：Apache 2.0；FABIAN：CC BY-NC-SA 4.0，仅限非商业使用，详见 [`module/hrir/NOTICE.txt`](module/hrir/NOTICE.txt)）；**不包含**签名私钥、OEM 系统库及 OPLUS 原厂空间音频数据（头部模型在手机上以原厂文件为底拼接）。科比原模块底包另附于 [upstream-base Release](https://github.com/Andrea-lyz/dolby-pjz110-fix/releases/tag/upstream-base) 供本地复现构建使用，版权归原作者及杜比/OEM 厂商所有。
 
 ---
 
@@ -241,7 +241,7 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 | 没通过：AudioFlinger 没交给杜比游戏音效 | ④ | `libaudioflinger` 判断没改上 |
 | 没通过：杜比游戏音效没按 5.1.2 进、双声道出建起来 | ③ 外壳 | 外壳补丁不对 |
 
-想手动再跑一次：`su -c 'sh /data/adb/modules/dolby_PKJ110_fix/atmoscheck.sh'`。
+想手动再跑一次：`su -c 'sh /data/adb/modules/dolby_pjz110_fix/atmoscheck.sh'`。
 
 **自检通过、游戏里仍打不开**：冷启动游戏进到大厅后运行 `su -c 'logcat -d | grep -iE "gameext|DA4MG|Atmos"'`。正常时游戏进程会依次打出 `loadExtlib: successed to dlopen lib: libgameextimpl.so`、`GameExtImpl: … Found effect "DAP_game"`、`Device can support 5.1.2 Atmos Game`；如果只有 `Do not support Atmos game content` 和 `Device does not support Atmos Game`、一条 `GameExtImpl` 都没有，说明游戏看不到模块——几乎都是在 Mountify 里排除了游戏，或给游戏开了「卸载模块」。
 
@@ -249,7 +249,7 @@ python3 tools/spatializer/sofa2room.py stock_room.bin 你的.sofa out.bin [扩�
 
 ```bash
 # 状态：atmosgame <设置> <现在>，两个数字相同即生效
-adb shell su -c 'sh /data/adb/modules/dolby_PKJ110_fix/atmosgame.sh status'
+adb shell su -c 'sh /data/adb/modules/dolby_pjz110_fix/atmosgame.sh status'
 # 进对局后应看到：找到 DAP_game、建出游戏音效、5.1.2 进双声道出
 adb logcat -d | grep -E 'isSupportAtmosGame|Atmos Game|GAMEEXT|DlbDapBufferAdapter: configure|DlbGameDap2Process: process'
 # 5.1.2 音轨（000C003F，用途 e=游戏）在混音线程上，Underruns 为 0
@@ -299,7 +299,7 @@ python3 tests/run_java.py
 
 | 路径 | 说明 | SHA-256 |
 |---|---|---|
-| `Find X8 UItra官方c17103杜比全景+解码器_KSU_1.zip` | 科比原模块安装包（[Releases 下载](https://github.com/Andrea-lyz/dolby-PKJ110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip)） | `6a3af66bb7e6a013d1feb50f9495186587e403e641ee98c4b7daa06c6b6eb86d` |
+| `Find X8 UItra官方c17103杜比全景+解码器_KSU_1.zip` | 科比原模块安装包（[Releases 下载](https://github.com/Andrea-lyz/dolby-pjz110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip)） | `6a3af66bb7e6a013d1feb50f9495186587e403e641ee98c4b7daa06c6b6eb86d` |
 | `stock/liboplusmediaplayerservice.so` | PKJ110 原系统 `/system_ext/lib64` 库（仅校验，不进包） | `a5ecaec1d3215f08ed62989806ba81c3562b504f6b359fb8d82ee31a0f67ac1c` |
 | `stock/libmediaplayerservice.so` | PKJ110 原系统 `/system/lib64` 库（仅校验，不进包） | `d451f3702175cbc4ca218b00e54042cedbacaf7860437900fbc2ca7659d3bcc0` |
 | `stock/gamedap/libswgamedap.so` | 杜比游戏音效核心，取自 [hardware_dolby_OP13](https://github.com/Andrea-lyz/hardware_dolby_OP13) `proprietary/vendor/lib64/soundfx/` | `fc13739ce7a61e811d64e7f3c600456605e42e3cebfab64d5a4ab8679cb34302` |
@@ -309,10 +309,10 @@ python3 tests/run_java.py
 ```bash
 # 下载科比原模块底包到仓库根目录
 curl -fL -o "Find X8 UItra官方c17103杜比全景+解码器_KSU_1.zip" \
-  https://github.com/Andrea-lyz/dolby-PKJ110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip
+  https://github.com/Andrea-lyz/dolby-pjz110-fix/releases/download/upstream-base/op13_c17103_dolby_ksu_orig.zip
 
 python3 build_app.py          # 生成 app/out/（首次会生成本地签名或使用 KEYSTORE_PATH）
-python3 build.py              # 生成 dist/dolby_PKJ110_fix-1.5.4.zip
+python3 build.py              # 生成 dist/dolby_pjz110_fix-1.5.4.zip
 python3 patch/run_hook_ac4.py # AC-4 补丁逐条指令仿真（1555 项，100% 指令覆盖）
 bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 项）
 ```
@@ -323,8 +323,8 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 
 推送 `v*` 标签（如 `git tag v1.5.4 && git push origin v1.5.4`）或在 Actions 页面手动触发 **Release** 即可自动创建 GitHub Release 并附带 `CHANGELOG.md` 对应章节和 `SHA256SUMS.txt`：
 
-- **默认模式（不配 Secrets）**：自动验证全部开源补丁与单测，并发布 `dolby-PKJ110-fix-patches-<tag>.tar.gz`；完整模块包可手动附到 Release 页面。
-- **全自动打包模式（可选 Secrets）**：在仓库 `Settings → Secrets and variables → Actions` 配置私有底包访问凭证与签名后，Actions 会在构建环境里自动拉取、校验、跑完 1,555 + 190 项测试并发布完整 `dolby_PKJ110_fix-<version>.zip`：
+- **默认模式（不配 Secrets）**：自动验证全部开源补丁与单测，并发布 `dolby-pjz110-fix-patches-<tag>.tar.gz`；完整模块包可手动附到 Release 页面。
+- **全自动打包模式（可选 Secrets）**：在仓库 `Settings → Secrets and variables → Actions` 配置私有底包访问凭证与签名后，Actions 会在构建环境里自动拉取、校验、跑完 1,555 + 190 项测试并发布完整 `dolby_pjz110_fix-<version>.zip`：
   - **推荐（私有资产仓库）**：
     - `ASSETS_TOKEN`：仅对私有资产仓（默认 `<owner>/<repo>-assets`、标签 `base-v1`）有 `Contents: Read-only` 权限的 Fine-grained PAT。该 Release 需含 `orig_dolby_ksu.zip`、`liboplusmediaplayerservice.so`、`libmediaplayerservice.so`，以及游戏杜比的 `libswgamedap.so`、`libspatializerparamstorage.so`、`libgameextimpl.so`（同名平铺上传）
     - `APK_KEYSTORE_B64`：`base64` 编码的 PKCS12 签名密钥库（可选配 `APK_KEYSTORE_PASS` / `APK_KEY_ALIAS`）
@@ -374,7 +374,7 @@ bash tests/simulate.sh        # 全套模拟刷机与开机保护测试（190 �
 1. 属于 README 中的哪一档移植（OTA 小更新 / 同系新机型 / 不同版本杜比库），列出全部差异与潜在冲突。
 2. **元模块适配选项**（按我手机当前检测到的元模块给出推荐方案并让我确认）：
    - 若当前是 **Mountify**：沿用 `Mountify` 校验、`gate.sh` 的 `nm rule add` 换接与零新建目录防检测布局，按需更新 `NM_DIR` / `NM_MIN`。
-   - 若当前是 **meta-overlayfs / magic_mount / meta-hybrid / Magisk 等其他元模块**（或我想切换到其他元模块）：说明如何移除/替换 `common.sh` 中的 `Mountify_problem`、`customize.sh` 中的 `nm rule list` 校验，以及 `gate.sh` 中如何跳过 `nm rule add` 换接（保留 `early.sh` 只读 bind mount 或按目标元模块机制安全挂载），同时保留 `files.tsv` 到位检查与防变砖回退。
+   - 若当前是 **meta-overlayfs / magic_mount / meta-hybrid / Magisk 等其他元模块**（或我想切换到其他元模块）：说明如何移除/替换 `common.sh` 中的 `nomount_problem`、`customize.sh` 中的 `nm rule list` 校验，以及 `gate.sh` 中如何跳过 `nm rule add` 换接（保留 `early.sh` 只读 bind mount 或按目标元模块机制安全挂载），同时保留 `files.tsv` 到位检查与防变砖回退。
    - 若不是 KernelSU（无 `initrc`）：说明 `initrc/dolby.rc` 服务启动方式的替代方案或限制。
 3. VINTF / `audio_effects_config.xml` 合并方案、系统播放器补丁（定位新偏移或暂安全跳过）、`spat.sh` / `audioinfo` 格式适配项。
 4. 游戏杜比全景声：按 README「移植」各场景里的游戏杜比清单判断能用哪一档、需要重定位哪些偏移；不确定时先让 `ATMOS_GAME` 默认 `0`。
