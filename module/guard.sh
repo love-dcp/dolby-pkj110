@@ -41,6 +41,20 @@ while :; do
     [ ! -e "$M/remove" ] || { echo '模块正在卸载，守护退出'; exit 0; }
     [ ! -e "$M/disable" ] || continue
     [ "$(getprop sys.boot_completed)" = 1 ] || continue
+    # AutoEQ 索引：App 自己的文件缓存（files/autoeq/index.json）被清掉、
+    # 或者 App 重装换了 uid 之后补写一次；十分钟最多试一次，免得刷日志（见 autoeq.sh）
+    if [ "$(conf FIX_AUTOEQ)" != 0 ]; then
+        aeq=
+        for d in /data/user_de/0/$DOLBY_APP /data/user/0/$DOLBY_APP; do
+            [ -d "$d" ] || continue
+            [ -s "$d/files/autoeq/index.json" ] || aeq=1
+        done
+        if [ -n "$aeq" ] && [ "$(cat "$R/autoeq.retry" 2>/dev/null || echo 0)" -lt "$(( $(date +%s) - 600 ))" ]; then
+            date +%s > "$R/autoeq.retry"
+            echo "$(date '+%T') AutoEQ 索引缓存缺失，补写"
+            /system/bin/sh "$M/autoeq.sh" | tail -n 1
+        fi
+    fi
     # 音频 HAL 没起来时服务起不来是正常的（开机早期），别在这里刷日志
     [ -n "$(pidof audiohalservice.qti)" ] || continue
 

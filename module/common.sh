@@ -12,7 +12,7 @@ MF_MIN=203                        # mountify 2.0.3
 BB=/data/adb/ksu/bin/busybox
 DOLBY_APP=org.lunaris.dolby
 LOGS=/data/adb/$ID/logs
-BASE_DESC='杜比音效和解码。用于 OPPO Find X8 Ultra（PKJ110）、ColorOS 17，需要 mountify 2.0.3 或更新。'
+BASE_DESC='杜比音效和解码。用于 OPPO Find X8 Ultra（PKJ110 普通版 / PKU110 卫星版）、ColorOS 17，需要 mountify 2.0.3 或更新。'
 
 boot_id() { cat /proc/sys/kernel/random/boot_id; }
 

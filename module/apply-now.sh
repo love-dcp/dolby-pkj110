@@ -370,7 +370,7 @@ fi
 echo "== 9.6 AutoEQ 索引缓存"
 # AutoEQ 的索引在 raw.githubusercontent.com，国内线路经常被限速到几十 KB/s 或
 # 直接连不上，App 自己不重试 → 一直转圈、列表空白。用 jsdelivr 镜像下下来，
-# 按它的 OkHttp 缓存格式预置进缓存目录，打开就能直接列出 8000+ 配置（见 autoeq.sh）。
+# 直接写进 App 自己的文件缓存 files/autoeq/，打开就能列出 8000+ 配置（见 autoeq.sh）。
 /system/bin/sh "$M/autoeq.sh" | tail -n 1
 
 echo "== 10. 注册守护"

@@ -150,7 +150,7 @@ if [ -z "$before" ] && [ -z "$(pkg_path android)" ]; then
 fi
 case "$before" in /data/app/*) ;; *) echo "$DOLBY_APP" > "$MARK" ;; esac
 if /system/bin/sh "$M/install-app.sh"; then
-    # AutoEQ 的索引源在国内很慢，预置好缓存，App 打开就不用等那条线（见 autoeq.sh）
+    # AutoEQ 的索引源在国内很慢，直接写进 App 自己的文件缓存，打开就不用等那条线（见 autoeq.sh）
     /system/bin/sh "$M/autoeq.sh" | tail -n 1
     exit 0
 fi

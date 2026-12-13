@@ -6,7 +6,12 @@ M="$MODPATH"
 [ "$KSU" = true ] || abort '只支持 KernelSU（含 KernelSU Next / SukiSU）'
 /data/adb/ksud initrc --help >/dev/null 2>&1 || abort '这个 KernelSU 不支持 initrc'
 [ -x "$BB" ] || abort '缺少 KernelSU busybox'
-[ "$(getprop ro.product.model)" = PKJ110 ] || abort "只支持 OPPO Find X8 Ultra（PKJ110），当前是 $(getprop ro.product.model)"
+model=$(getprop ro.product.model)
+case "$model" in
+    # X8 Ultra 两个版本：PKJ110 普通版、PKU110 卫星版，系统侧一致，按同一套适配
+    PKJ110|PKU110) ;;
+    *) abort "只支持 OPPO Find X8 Ultra（PKJ110 普通版 / PKU110 卫星版），当前是 $model" ;;
+esac
 [ "$(getprop ro.build.version.sdk)" = 37 ] || abort "只支持 Android 17（SDK 37），当前是 $(getprop ro.build.version.sdk)"
 [ ! -d "/data/adb/modules/$OLD_ID" ] || abort "请先卸载一加 13 版（$OLD_ID）并重启"
 [ ! -d "/data/adb/modules/$OLD_ID2" ] || abort "请先卸载生成器版（$OLD_ID2）并重启"
@@ -29,7 +34,7 @@ done < "$MODPATH/files.tsv"
 # 要替换的系统清单必须和适配的版本一致
 while IFS="$tab" read -r source target stock ours label; do
     now=$(sha "$target")
-    [ "$now" = "$stock" ] || [ "$now" = "$ours" ] || abort "系统清单与适配版本不同：$target"
+    [ "$now" = "$stock" ] || [ "$now" = "$ours" ] || abort "系统清单与适配版本不同（$model 这个系统版本还没适配）：$target"
     [ "$(sha "$MODPATH/early/$source")" = "$ours" ] || abort "安装包损坏：$source"
 done < "$MODPATH/early/vintf.tsv"
 . "$MODPATH/stock.conf"
@@ -37,7 +42,7 @@ done < "$MODPATH/early/vintf.tsv"
 now=$(sha /odm/etc/audio_effects_config.xml)
 known=
 for s in "$EFFECTS_STOCK" "$EFFECTS_OURS" $EFFECTS_OLD; do [ "$now" != "$s" ] || known=1; done
-[ -n "$known" ] || abort '系统音效配置与适配版本不同（系统更新后需要重新适配）'
+[ -n "$known" ] || abort "系统音效配置与适配版本不同（$model 的系统更新后需要重新适配）"
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 while IFS="$tab" read -r source mode label; do
@@ -88,7 +93,7 @@ rm -f "$MODPATH/skip_mount"
 [ ! -d "/data/adb/modules/$ID/.runtime" ] || cp -a "/data/adb/modules/$ID/.runtime" "$MODPATH/"
 rm -f "$MODPATH/.runtime/player.off"
 
-ui_print '- 已适配 PKJ110（X8U）当前系统，元模块 mountify 2.0.3 保持不动'
+ui_print "- 已适配 $model（X8U）当前系统，元模块 mountify 2.0.3 保持不动"
 ui_print '- 模块文件由本模块按目录叠加（只读 overlay），不新建、不覆盖系统目录'
 ui_print '- 开机检查不通过会自动停用（下次开机不挂载），不会反复重启'
 ui_print '- 重启后约 2 分钟，可点“操作”查看状态'
