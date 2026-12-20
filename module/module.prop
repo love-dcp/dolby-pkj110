@@ -1,6 +1,6 @@
 id=dolby_pkj110_mf
 name=杜比全景+解码器（X8U / mountify 版）
-version=1.2.2
-versionCode=14
+version=1.4.0
+versionCode=25
 author=科比（原模块）；Andrea-lyz（fix）；X8U（PKJ110 / PKU110）移植
-description=杜比音效和解码。用于 OPPO Find X8 Ultra（PKJ110 普通版 / PKU110 卫星版）、ColorOS 17，需要 mountify 2.0.3 或更新。
+description=杜比音效和解码，玻璃 UI 版，附声音分轨强开页面（支持系统白名单与借用应用方案）。用于 OPPO Find X8 Ultra（PKJ110 普通版 / PKU110 卫星版）、ColorOS 17，需要 mountify 2.0.3 或更新；分轨功能需要 LSPosed 2.x。

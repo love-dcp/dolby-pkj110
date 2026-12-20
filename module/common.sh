@@ -99,6 +99,18 @@ new_files_in() {
     awk -F"$tab" -v g="$1" '{ n=split($2,a,"/"); p=""; for (i=2;i<n;i++) p=p"/"a[i];
         if (p==g) print $1 "\t" $2 "\t" $3 }' "$STAGE/.new"
 }
+# 已 overlay 的目录在模块升级后仍会读旧 stage。逐个核对本组文件，
+# 内容有变化就重挂，避免软重启后继续看到旧权限清单或旧 APK。
+group_matches() {
+    local g=$1 source target label
+    new_files_in "$g" > "$STAGE/.check"
+    [ -s "$STAGE/.check" ] || return 1
+    while IFS="$tab" read -r source target label; do
+        [ -e "$target" ] || return 1
+        cmp -s "$M/$source" "$target" || return 1
+    done < "$STAGE/.check"
+    return 0
+}
 mod_dirs() {   # 全部目标目录，供 status / undo 用
     awk -F"$tab" 'NF>=4 { n=split($2,a,"/"); p=""; for (i=2;i<n;i++) p=p"/"a[i]; print p }' "$M/files.tsv" \
         | sort -u | awk '{ print length($0) " " $0 }' | sort -n | cut -d' ' -f2-
@@ -141,7 +153,7 @@ stage_dir() {   # $1=目标目录 $2=临时目录：把新文件复制过去并�
 
 # 叠一个目录：先备份子挂载，再 overlay，再把子挂载挂回去
 overlay_dir() {
-    local t=$1 s=$2 i=0 p snap
+    local t=$1 s=$2 refresh=${3:-0} i=0 p snap
     # 每个目标目录用自己的快照子目录，避免文件备份和目录备份共用编号互相踩
     snap="$STAGE/.snap/$(printf '%s' "${t#/}" | tr '/' '_')"
     sub_mounts "$t" > "$STAGE/.sub"
@@ -154,8 +166,25 @@ overlay_dir() {
         if [ -d "$p" ]; then mkdir -p "$snap/$i"; else : > "$snap/$i"; fi
         mount -o bind "$p" "$snap/$i" 2>/dev/null || echo "备份子挂载失败 $p"
     done < "$STAGE/.sub"
+    if [ "$refresh" = 1 ]; then
+        # 模块文件变了：先把旧 overlay 及其子挂载全部卸掉，再用新 stage 重挂。
+        # 外部子挂载上面已经快照，挂完后会恢复；本模块自己的 B: bind 会在后面重做。
+        # Android 的 mksh 不支持进程替换；先写临时文件，再由普通重定向读回。
+        all_sub_mounts "$t" > "$STAGE/.children"
+        while read -r p; do
+            [ -n "$p" ] || continue
+            umount "$p" 2>/dev/null || umount -l "$p" 2>/dev/null
+        done < "$STAGE/.children"
+        umount "$t" 2>/dev/null || umount -l "$t" 2>/dev/null
+    fi
     if ! mount -t overlay overlay -o "lowerdir=$s:$t" "$t" 2>/dev/null; then
         echo "overlay 失败 $t"
+        i=0
+        while read -r p; do
+            [ -n "$p" ] || continue
+            i=$((i+1))
+            mount -o bind "$snap/$i" "$p" 2>/dev/null
+        done < "$STAGE/.sub"
         return 1
     fi
     i=0
@@ -168,7 +197,7 @@ overlay_dir() {
 }
 
 mount_all() {
-    local g ok=0 fail=0 source target size label
+    local g ok=0 fail=0 refresh source target size label
     if ! is_tmpfs "$STAGE"; then
         mkdir -p "$STAGE"
         mount -t tmpfs -o size=256m tmpfs "$STAGE" || { echo 'tmpfs 挂不上'; return 1; }
@@ -180,9 +209,18 @@ mount_all() {
 
     # 2. 新文件：按目录 overlay
     for g in $(new_dirs); do
-        done_has "O:$g" && { echo "跳过 $g（已叠过）"; continue; }
+        refresh=0
+        if done_has "O:$g"; then
+            if group_matches "$g"; then
+                echo "跳过 $g（内容未变化）"
+                continue
+            fi
+            echo "overlay 过期，重挂 $g"
+            sed -i "\|^O:$g$|d" "$DONE"
+            refresh=1
+        fi
         stage_dir "$g" "$STAGE$g" || { echo "准备失败 $g"; fail=$((fail+1)); continue; }
-        if overlay_dir "$g" "$STAGE$g"; then
+        if overlay_dir "$g" "$STAGE$g" "$refresh"; then
             done_add "O:$g"; ok=$((ok+1)); echo "叠上 $g"
         else
             fail=$((fail+1))

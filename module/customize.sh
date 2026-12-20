@@ -20,15 +20,36 @@ problem=$(mountify_problem)
 [ -d /metadata ] || abort '没有 /metadata 分区'
 
 sha() { set -- $(sha256sum "$1" 2>/dev/null); echo "$1"; }
+owned_known() {
+    want_target=$1
+    want_hash=$2
+    while IFS="$tab" read -r known_target known_hash; do
+        [ "$known_target" = "$want_target" ] || continue
+        [ "$known_hash" = "$want_hash" ] && return 0
+    done < "$MODPATH/owned.tsv"
+    return 1
+}
 # 要替换的系统清单先记下来，它们的路径本来就存在
 replace=
 while IFS="$tab" read -r source target stock ours label; do replace="$replace $target"; done < "$MODPATH/early/vintf.tsv"
 replace="$replace /odm/etc/audio_effects_config.xml"
 # 本模块新增的文件在系统里不该已经存在；装过本模块时读到的是替换后的内容，也算正常
+[ -s "$MODPATH/owned.tsv" ] || abort '安装包损坏：缺少已发布文件指纹'
 while IFS="$tab" read -r source target size label; do
     [ -e "$target" ] || continue
     case " $replace " in *" $target "*) continue ;; esac
-    [ "$(sha "$target")" = "$(sha "$MODPATH/$source")" ] && continue
+    now=$(sha "$target")
+    [ "$now" = "$(sha "$MODPATH/$source")" ] && continue
+    # 升级本模块时，系统视图会指向旧版模块文件。只有目标哈希与旧版模块目录
+    # 中的同路径文件完全一致，或命中本模块已发布的归属指纹，才允许覆盖。
+    old="/data/adb/modules/$ID/$source"
+    if [ -f "$old" ] && [ "$now" = "$(sha "$old")" ]; then
+        continue
+    fi
+    owned_known "$target" "$now" && continue
+    ui_print "- 检测到未知同名文件：$target"
+    ui_print "- 目标文件 sha256：$now"
+    ui_print '- 若刚卸载旧版模块但尚未重启，请先重启后再刷入'
     abort "系统里已有同名文件，不能覆盖：$target"
 done < "$MODPATH/files.tsv"
 # 要替换的系统清单必须和适配的版本一致
@@ -45,7 +66,11 @@ for s in "$EFFECTS_STOCK" "$EFFECTS_OURS" $EFFECTS_OLD; do [ "$now" != "$s" ] ||
 [ -n "$known" ] || abort "系统音效配置与适配版本不同（$model 的系统更新后需要重新适配）"
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
-while IFS="$tab" read -r source mode label; do
+while IFS="$tab" read -r source label; do
+    case "$source" in
+        */bin/hw/*|*/bin/*) mode=0755 ;;
+        *) mode=0644 ;;
+    esac
     set_perm "$MODPATH/$source" 0 0 "$mode" "$label"
 done < "$MODPATH/labels.tsv"
 for f in "$MODPATH"/*.sh "$MODPATH"/early/*.sh "$MODPATH/audioinfo" "$MODPATH/atmosprobe" "$MODPATH/runs"; do
